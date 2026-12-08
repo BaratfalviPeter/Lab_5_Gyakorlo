@@ -1,0 +1,1094 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LAB7 gyakorló: állapotgépek és szekvenciadiagramok</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400;1,700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#f6f8fb; --grid:#e4eaf2; --card:#ffffff; --ink:#17203a; --graphite:#5a6476;
+  --blue:#1d4ed8; --red:#b91c2c; --green:#17784a; --hi:#fff3b0; --line:#cfd8e4;
+  --font:"Atkinson Hyperlegible","Segoe UI",system-ui,-apple-system,sans-serif;
+  --mono:ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --paper:#111a27; --grid:#1a2536; --card:#172234; --ink:#e7ecf4; --graphite:#9aa6b8;
+    --blue:#82a8ff; --red:#ff8a8a; --green:#62d39c; --hi:#4a4220; --line:#2b3a50;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#111a27; --grid:#1a2536; --card:#172234; --ink:#e7ecf4; --graphite:#9aa6b8;
+  --blue:#82a8ff; --red:#ff8a8a; --green:#62d39c; --hi:#4a4220; --line:#2b3a50;
+  color-scheme:dark;
+}
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0; background-color:var(--paper); color:var(--ink); font-family:var(--font);
+  font-size:17px; line-height:1.55;
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);
+  background-size:24px 24px;
+}
+a{color:var(--blue)}
+button{font:inherit}
+.wrap{display:grid; grid-template-columns:270px minmax(0,1fr); gap:32px; max-width:1200px; margin:0 auto; padding:28px 20px 60px}
+nav{position:sticky; top:16px; align-self:start; max-height:calc(100vh - 32px); overflow-y:auto}
+nav ol{list-style:none; margin:0; padding:0; counter-reset:ch}
+nav li{counter-increment:ch}
+nav a{display:flex; gap:10px; align-items:baseline; padding:8px 10px; border-radius:6px; text-decoration:none; color:var(--ink); font-size:15px; line-height:1.3; min-height:38px}
+nav a::before{content:counter(ch); color:var(--graphite); font-size:13px; min-width:18px}
+nav a:hover{background:var(--card)}
+nav a[aria-current="page"]{background:var(--card); box-shadow:inset 3px 0 0 var(--blue)}
+nav .cnt{margin-left:auto; font-size:12px; color:var(--graphite); white-space:nowrap}
+nav .cnt.done{color:var(--green); font-weight:700}
+nav .grp{font-size:12px; color:var(--graphite); padding:14px 10px 4px; list-style:none; counter-increment:none}
+nav .tools{margin-top:14px; padding-left:10px}
+.linkbtn{background:none; border:none; color:var(--graphite); text-decoration:underline; cursor:pointer; padding:6px 0; font-size:14px}
+main{max-width:800px; min-width:0}
+.disclaimer{margin:40px 0 0; padding:12px 16px; border:1.6px dashed var(--line); background:var(--card); color:var(--graphite); font-size:14px; line-height:1.5}
+.hero{background:var(--card); border:1.6px solid var(--ink); margin:0 0 28px; max-width:580px}
+.hero .hd{border-bottom:1.6px solid var(--ink); padding:12px 18px 14px; text-align:center}
+.hero .stp{color:var(--graphite); font-size:14px}
+.hero h1{margin:2px 0 0; font-size:28px; line-height:1.15}
+.hero .cmp{padding:10px 18px; font-family:var(--mono); font-size:14px; line-height:1.7}
+.hero .cmp + .cmp{border-top:1.6px solid var(--ink)}
+h2{font-size:26px; line-height:1.2; margin:0 0 14px}
+h3{font-size:19px; margin:28px 0 8px}
+p{margin:0 0 12px}
+ul.tight{margin:0 0 12px; padding-left:22px}
+ul.tight li{margin:4px 0}
+.fig{background:var(--card); border:1px solid var(--line); border-radius:4px; padding:10px; margin:10px 0 16px; overflow-x:auto; -webkit-overflow-scrolling:touch}
+.fig .cap{font-size:14px; color:var(--graphite); margin-top:6px}
+.dg{display:block; width:100%; height:auto; min-width:560px}
+.dg.sm{min-width:0}
+.dg .bx{fill:var(--card); stroke:var(--ink); stroke-width:1.4}
+.dg .pt{fill:none; stroke:var(--ink); stroke-width:1.2}
+.dg .ln{stroke:var(--ink); stroke-width:1.4; fill:none}
+.dg .ds{stroke-dasharray:6 4}
+.dg text{fill:var(--ink); font-family:var(--font); font-size:13px}
+.dg .nm{font-weight:700}
+.dg .st{font-size:12px; fill:var(--graphite)}
+.dg .nt{fill:var(--graphite); font-size:12px}
+.dg .gd{fill:var(--blue); font-size:12px}
+.dg .tl{font-size:12px; fill:var(--ink)}
+.dg .st2{font-size:12px; fill:var(--ink)}
+.dg .hh{font-size:11px; font-weight:700}
+.dg .ml{font-size:12px; fill:var(--ink)}
+.dg .dot{fill:var(--ink)}
+
+.trap{border-left:4px solid var(--red); background:var(--card); padding:10px 14px; margin:14px 0}
+.trap b:first-child{color:var(--red)}
+.key{border-left:4px solid var(--blue); background:var(--card); padding:10px 14px; margin:14px 0}
+code{font-family:var(--mono); font-size:.9em}
+table{border-collapse:collapse; width:100%; font-size:15px; margin:8px 0 16px; background:var(--card)}
+.tablewrap{overflow-x:auto}
+th,td{border:1px solid var(--line); padding:7px 10px; text-align:left; vertical-align:top}
+th{font-weight:700}
+.cheat td:first-child{width:200px; min-width:160px}
+.btnrow{display:flex; flex-wrap:wrap; gap:8px; margin:8px 0}
+.btn{background:var(--ink); color:var(--paper); border:none; border-radius:6px; padding:10px 16px; cursor:pointer; font-weight:700; font-size:15px; min-height:44px}
+.btn.ghost{background:transparent; color:var(--ink); border:1.4px solid var(--ink)}
+.btn.ghost[aria-pressed="true"]{background:var(--hi)}
+.btn:focus-visible,.opt input:focus-visible+span,nav a:focus-visible,.linkbtn:focus-visible,.ch:focus-visible,summary:focus-visible{outline:3px solid var(--blue); outline-offset:2px}
+.quiz{margin-top:34px}
+.quiz > h3{margin-top:0}
+.q{background:var(--card); border:1px solid var(--line); border-radius:6px; padding:16px 16px 14px; margin:0 0 18px}
+.q .qn{font-size:13px; color:var(--graphite); margin-bottom:4px}
+.q .qt{font-weight:700; margin-bottom:8px}
+.q .hint{font-size:14px; color:var(--graphite); margin:-4px 0 8px}
+.stmts{margin:4px 0 12px; padding:0; list-style:none}
+.stmts li{padding:8px 12px; border:1px solid var(--line); border-radius:4px; margin-bottom:6px}
+.stmts li b{color:var(--blue)}
+.stmts .mert{text-align:center; font-weight:700; color:var(--graphite); border:none; padding:0; margin:2px 0 6px}
+.opt{display:flex; gap:12px; align-items:flex-start; padding:10px 12px; border:1.4px solid var(--line); border-radius:6px; margin-bottom:8px; cursor:pointer; min-height:44px}
+.opt input{margin-top:4px; width:18px; height:18px; accent-color:var(--blue); flex:0 0 auto}
+.opt.ok{border-color:var(--green); background:color-mix(in srgb,var(--green) 10%,transparent)}
+.opt.bad{border-color:var(--red); background:color-mix(in srgb,var(--red) 10%,transparent)}
+.opt.miss{border-color:var(--green); border-style:dashed}
+.opt .tag{margin-left:auto; font-size:13px; font-weight:700; white-space:nowrap; padding-left:8px}
+.opt.ok .tag,.opt.miss .tag{color:var(--green)} .opt.bad .tag{color:var(--red)}
+.fb{margin-top:10px; padding:10px 12px; border-radius:4px; display:none; font-size:15.5px}
+.fb.show{display:block}
+.fb.good{background:color-mix(in srgb,var(--green) 12%,transparent)}
+.fb.wrong{background:color-mix(in srgb,var(--red) 12%,transparent)}
+.fb .res{font-weight:700}
+.pager{display:flex; justify-content:space-between; gap:12px; margin-top:34px; flex-wrap:wrap}
+.pager a{text-decoration:none; display:inline-flex; align-items:center}
+.drill{background:var(--card); border:1px solid var(--line); border-radius:6px; padding:16px}
+.drill .score{font-size:15px; color:var(--graphite); margin-bottom:8px}
+.drill .sym{border:1px solid var(--line); border-radius:4px; margin-bottom:12px; padding:8px; background:var(--paper)}
+.drill .grid{display:grid; grid-template-columns:1fr 1fr; gap:8px}
+.drill .ch{border:1.4px solid var(--line); background:var(--card); color:var(--ink); border-radius:6px; padding:12px; cursor:pointer; text-align:left; font-size:15px; min-height:48px}
+.drill .ch.ok{border-color:var(--green); background:color-mix(in srgb,var(--green) 12%,transparent)}
+.drill .ch.bad{border-color:var(--red); background:color-mix(in srgb,var(--red) 12%,transparent)}
+.drill .ex{margin-top:10px; font-size:15px; min-height:24px}
+.why{margin-top:10px; padding-top:8px; border-top:1px dashed color-mix(in srgb,var(--ink) 25%,transparent)}
+.why ul{margin:6px 0 0; padding-left:20px}
+.why li{margin:5px 0}
+.pairs{display:grid; grid-template-columns:1fr 1fr; gap:12px; margin:8px 0 4px}
+@media (max-width:640px){.pairs{grid-template-columns:1fr}}
+.pairs .cell{border:1px solid var(--line); border-radius:6px; padding:8px 10px; background:var(--card)}
+.pairs .cell .tag{font-weight:700; margin-bottom:4px}
+.pairs .cell.bad{border-color:color-mix(in srgb,var(--red) 55%,var(--line))}
+.pairs .cell.good{border-color:color-mix(in srgb,var(--green) 55%,var(--line))}
+.pairs .cell.bad .tag{color:var(--red)} .pairs .cell.good .tag{color:var(--green)}
+p.why2{margin:6px 0 18px}
+.spec{background:var(--card); border:1px solid var(--line); border-left:4px solid var(--graphite); padding:10px 14px; margin:10px 0 16px}
+details.walk{margin-top:12px; border-top:1px dashed var(--line); padding-top:10px}
+details.walk summary{cursor:pointer; font-weight:700; color:var(--blue); min-height:32px}
+details.walk ol{margin:8px 0 0; padding-left:22px}
+details.walk li{margin:5px 0}
+.optlist{margin:4px 0 0; padding-left:24px}
+.optlist li{margin:3px 0}
+.steps{counter-reset:s; list-style:none; padding:0; margin:8px 0 16px}
+.steps li{counter-increment:s; background:var(--card); border:1px solid var(--line); border-radius:6px; padding:10px 14px 10px 46px; margin-bottom:8px; position:relative}
+.steps li::before{content:counter(s); position:absolute; left:12px; top:9px; width:24px; height:24px; border-radius:50%; background:var(--ink); color:var(--paper); font-size:13px; font-weight:700; display:flex; align-items:center; justify-content:center}
+@media (max-width:900px){
+  .wrap{grid-template-columns:1fr; gap:12px; padding-top:14px}
+  nav{position:sticky; top:0; z-index:5; max-height:none; background:var(--paper); padding:6px 0; margin:0 -20px; padding-left:20px; border-bottom:1px solid var(--line)}
+  nav ol{display:flex; overflow-x:auto; gap:4px; padding-bottom:4px; -webkit-overflow-scrolling:touch; scrollbar-width:thin}
+  nav li{flex:0 0 auto}
+  nav .grp{display:none}
+  nav a{white-space:nowrap; background:var(--card); border:1px solid var(--line)}
+  nav .tools{display:none}
+  .hero h1{font-size:23px}
+}
+@media (max-width:560px){ .drill .grid{grid-template-columns:1fr} body{font-size:16px} }
+@media (prefers-reduced-motion:no-preference){
+  .fb.show{animation:fbin .18s ease-out}
+  @keyframes fbin{from{opacity:0; transform:translateY(-3px)}to{opacity:1; transform:none}}
+}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <marker id="mFill" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M1,1 L11,6 L1,11 Z" style="fill:var(--ink);stroke:var(--ink);stroke-width:1"/></marker>
+    <marker id="mOpen" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M1,1 L11,6 L1,11" style="fill:none;stroke:var(--ink);stroke-width:1.4"/></marker>
+    <marker id="mTri" viewBox="0 0 16 16" refX="15" refY="8" markerWidth="16" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M1,1 L15,8 L1,15 Z" style="fill:var(--card);stroke:var(--ink);stroke-width:1.4"/></marker>
+  </defs>
+</svg>
+
+<div class="wrap">
+  <nav aria-label="Fejezetek">
+    <ol id="navlist"></ol>
+    <div class="tools"><button class="linkbtn" id="reset">Haladás törlése</button><br><a class="linkbtn" href="./">← Másik gyakorló</a></div>
+  </nav>
+  <main>
+    <header class="hero" aria-label="LAB7 gyakorló">
+      <div class="hd"><div class="stp">«gyakorló»</div><h1>Állapotgépek és szekvenciadiagramok</h1></div>
+      <div class="cmp">+ beugró(állapotgép | szekvencia) : 4 kérdés<br>+ kiugró(leírás, állapotgép, szekvencia) : 85%</div>
+      <div class="cmp">Szoftvertechnológia, LAB7: viselkedési modellezés II</div>
+    </header>
+    <article id="content"></article>
+    <footer class="disclaimer" role="note"><strong>Megjegyzés:</strong> ez nem hivatalos tananyag. A Szoftvertechnológia tananyag alapján készült, de tartalmazhat hibákat – vitás esetben mindig a hivatalos anyag a mérvadó.</footer>
+  </main>
+</div>
+
+<script>
+(function(){
+"use strict";
+
+/* ===== SVG segédfüggvények ===== */
+function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");}
+function svg(w,h,body,cls){return `<svg class="dg${cls?' '+cls:''}" viewBox="0 0 ${w} ${h}" role="img">${body}</svg>`;}
+function T(x,y,t,o){o=o||{};return `<text class="${o.c||''}" x="${x}" y="${y}"${o.a?` text-anchor="${o.a}"`:''}>${esc(t)}</text>`;}
+function TX(cx,cy,label,cls){
+  const ls=String(label).split("\n"); const top=cy-(ls.length-1)*8+4;
+  return `<text class="${cls||''}" x="${cx}" y="${top}" text-anchor="middle">`+ls.map((l,i)=>`<tspan x="${cx}" dy="${i?16:0}">${esc(l)}</tspan>`).join("")+`</text>`;
+}
+function L(x1,y1,x2,y2,o){o=o||{};return `<line class="ln${o.d?' ds':''}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"${o.e?` marker-end="url(#${o.e})"`:''}/>`;}
+/* aktivitás */
+function ACT(x,y,w,h,label,o){o=o||{};
+  let s=`<rect class="bx" x="${x}" y="${y}" width="${w}" height="${h}" rx="12"/>`+TX(x+w/2-(o.rake?9:0),y+h/2-(o.rake?2:0),label,'');
+  if(o.rake){const cx=x+w-14, by=y+h-6; s+=`<path class="ln" d="M${cx},${by} v-11 M${cx-6},${by} v-6 h12 v6"/>`;}
+  return s;}
+function OBJ(x,y,w,h,label){return `<rect class="bx" x="${x}" y="${y}" width="${w}" height="${h}"/>`+TX(x+w/2,y+h/2,label,'');}
+function PIN(cx,cy){return `<rect class="bx" x="${cx-6}" y="${cy-6}" width="12" height="12"/>`;}
+function INIT(cx,cy){return `<circle class="dot" cx="${cx}" cy="${cy}" r="7"/>`;}
+function FIN(cx,cy){return `<circle class="bx" cx="${cx}" cy="${cy}" r="10"/><circle class="dot" cx="${cx}" cy="${cy}" r="6"/>`;}
+function FFIN(cx,cy){return `<circle class="bx" cx="${cx}" cy="${cy}" r="9"/>`+L(cx-6,cy-6,cx+6,cy+6)+L(cx-6,cy+6,cx+6,cy-6);}
+function DIA(cx,cy){return `<polygon class="bx" points="${cx},${cy-12} ${cx+12},${cy} ${cx},${cy+12} ${cx-12},${cy}"/>`;}
+function BAR(x,y,w,h){return `<rect class="dot" x="${x}" y="${y}" width="${w}" height="${h}"/>`;}
+function F(pts,o){o=o||{};return `<path class="ln${o.d?' ds':''}" d="M${pts.map(p=>p.join(",")).join(" L")}" marker-end="url(#${o.e||'mOpen'})"/>`;}
+function G(x,y,t,a){return T(x,y,t,{c:'gd',a:a||'start'});}
+function SEND(x,y,w,h,label){return `<polygon class="bx" points="${x},${y} ${x+w-14},${y} ${x+w},${y+h/2} ${x+w-14},${y+h} ${x},${y+h}"/>`+TX(x+w/2-6,y+h/2,label,'');}
+function ACCEPT(x,y,w,h,label){return `<polygon class="bx" points="${x},${y} ${x+w},${y} ${x+w},${y+h} ${x},${y+h} ${x+14},${y+h/2}"/>`+TX(x+w/2+6,y+h/2,label,'');}
+function PARTS(x,y,widths,names,h){
+  let s=`<rect class="pt" x="${x}" y="${y}" width="${widths.reduce((a,b)=>a+b,0)}" height="${h}"/>`+`<line class="ln" x1="${x}" y1="${y+30}" x2="${x+widths.reduce((a,b)=>a+b,0)}" y2="${y+30}"/>`;
+  let cx=x; widths.forEach((w,i)=>{ s+=T(cx+w/2,y+20,names[i],{c:'nm',a:'middle'}); if(i) s+=`<line class="ln" x1="${cx}" y1="${y}" x2="${cx}" y2="${y+h}"/>`; cx+=w; });
+  return s;}
+/* use case */
+function ACTOR(cx,y,name){
+  return `<circle class="bx" cx="${cx}" cy="${y}" r="8"/>`+L(cx,y+8,cx,y+30)+L(cx-14,y+16,cx+14,y+16)+L(cx,y+30,cx-12,y+46)+L(cx,y+30,cx+12,y+46)+(name?T(cx,y+62,name,{a:'middle'}):'');}
+function UC(cx,cy,rx,ry,name){return `<ellipse class="bx" cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}"/>`+TX(cx,cy,name,'');}
+function BOUND(x,y,w,h,name){return `<rect class="pt" x="${x}" y="${y}" width="${w}" height="${h}"/>`+T(x+10,y+20,name,{c:'nm'});}
+function DEP(x1,y1,x2,y2,label,lx,ly,a){return L(x1,y1,x2,y2,{d:true,e:'mOpen'})+(label?T(lx,ly,label,{c:'st',a:a||'middle'}):'');}
+function fig(s,cap){return `<div class="fig">${s}${cap?`<div class="cap">${cap}</div>`:''}</div>`;}
+function mini(s){return svg(200,62,s,"sm");}
+
+/* ===== Állapotgép és szekvencia rajzolók ===== */
+function TL(x,y,t,a){return T(x,y,t,{c:'tl',a:a||'middle'});}
+function ST(x,y,w,h,name,lines){
+  let s=`<rect class="bx" x="${x}" y="${y}" width="${w}" height="${h}" rx="12"/>`;
+  if(lines&&lines.length){ s+=T(x+w/2,y+18,name,{a:'middle'})+L(x,y+26,x+w,y+26)+lines.map((l,i)=>T(x+9,y+42+i*15,l,{c:'st2'})).join(""); }
+  else s+=TX(x+w/2,y+h/2,name,'');
+  return s;}
+function CST(x,y,w,h,name,lines){
+  lines=lines||[];
+  let s=`<rect class="bx" x="${x}" y="${y}" width="${w}" height="${h}" rx="14"/>`+T(x+w/2,y+18,name,{a:'middle',c:'nm'});
+  lines.forEach((l,i)=>{s+=T(x+w/2,y+34+i*15,l,{a:'middle',c:'st2'});});
+  const hy=y+26+lines.length*15; s+=L(x,hy,x+w,hy); return s;}
+function HIST(cx,cy,deep){return `<circle class="bx" cx="${cx}" cy="${cy}" r="11"/>`+T(cx,cy+4.5,deep?'H*':'H',{a:'middle',c:'hh'});}
+function LL(cx,y,name,len){const w=Math.max(70,name.length*7.5+20);
+  return `<rect class="bx" x="${cx-w/2}" y="${y}" width="${w}" height="28"/>`+T(cx,y+19,name,{a:'middle'})+`<line class="ln ds" x1="${cx}" y1="${y+28}" x2="${cx}" y2="${y+28+len}"/>`;}
+function MSG(x1,x2,y,label,kind){kind=kind||'async'; const d=(kind==='reply'||kind==='create'); const m=kind==='sync'?'mFill':'mOpen';
+  return `<line class="ln${d?' ds':''}" x1="${x1}" y1="${y}" x2="${x2}" y2="${y}" marker-end="url(#${m})"/>`+(label?T((x1+x2)/2,y-6,label,{a:'middle',c:'ml'}):'');}
+function FOUND(x1,x2,y,label){return `<circle class="dot" cx="${x1}" cy="${y}" r="5"/>`+MSG(x1+(x2>x1?5:-5),x2,y,label,'async');}
+function LOST(x1,x2,y,label){return MSG(x1,x2+(x2>x1?-6:6),y,label,'async')+`<circle class="dot" cx="${x2}" cy="${y}" r="5"/>`;}
+function FRAG(x,y,w,h,op,guards){
+  let s=`<rect class="pt" x="${x}" y="${y}" width="${w}" height="${h}"/>`; const tw=op.length*7.6+18;
+  s+=`<path class="ln" d="M${x},${y+19} L${x+tw-7},${y+19} L${x+tw},${y+12} L${x+tw},${y}"/>`+T(x+6,y+14,op,{c:'nm'});
+  (guards||[]).forEach((g,i)=>{ if(i>0) s+=`<line class="ln ds" x1="${x}" y1="${g.y-15}" x2="${x+w}" y2="${g.y-15}"/>`; if(g.t) s+=T(x+(i?10:tw+8),g.y,g.t,{c:'gd'});});
+  return s;}
+function XDEL(cx,y){return `<path class="ln" d="M${cx-9},${y-9} L${cx+9},${y+9} M${cx-9},${y+9} L${cx+9},${y-9}" style="stroke-width:2"/>`;}
+
+/* ===== Elméleti ábrák ===== */
+const FIG_SM_BASIC=svg(700,140,
+  INIT(40,75)+F([[47,75],[98,75]])+ST(100,50,130,50,"Opened")+F([[230,62],[468,62]])+TL(350,54,"close / motorClose")+
+  ST(470,50,130,50,"Closed")+F([[470,90],[232,90]])+TL(350,110,"open / motorOpen"));
+const FIG_SM_SYNTAX=svg(700,110,
+  ST(30,30,140,50,"Waiting")+F([[170,55],[528,55]])+ST(530,30,140,50,"Closing")+T(350,46,"receive [invalid] / sendError",{a:'middle'})+
+  T(280,78,"trigger",{c:'st',a:'middle'})+T(338,78,"őrfeltétel",{c:'st',a:'middle'})+T(415,78,"effekt",{c:'st',a:'middle'}));
+const FIG_SM_ENTRY=svg(700,150,
+  ST(30,22,230,95,"Cooking",["entry / magnetronOn","exit / magnetronOff","tick / updateDisplay"])+
+  ST(430,50,140,50,"Cooking")+F([[540,50],[540,22],[625,22],[625,75],[572,75]])+T(585,14,"tick / updateDisplay",{c:'tl',a:'middle'})+
+  T(145,142,"belső átmenet: nincs exit, nincs entry",{c:'st',a:'middle'})+T(510,142,"önhurok: exit, effekt, entry",{c:'st',a:'middle'}));
+const FIG_ORDER=svg(720,185,
+  CST(20,20,250,150,"A",["exit / xA"])+ST(50,85,170,60,"A1",["exit / xA1"])+
+  CST(450,20,250,150,"B",["entry / eB"])+ST(500,85,170,60,"B1",["entry / eB1"])+
+  F([[220,115],[498,115]])+TL(360,107,"e / t"));
+const FIG_COMP=svg(720,205,
+  INIT(75,45)+F([[75,52],[75,93]])+ST(20,95,110,44,"Off")+CST(240,20,460,170,"On",[])+
+  INIT(270,115)+F([[277,115],[318,115]])+ST(320,95,120,44,"Playing")+F([[440,107],[548,107]])+TL(494,99,"pause")+
+  ST(550,95,120,44,"Paused")+F([[550,130],[442,130]])+TL(494,150,"play")+
+  F([[130,105],[238,105]])+TL(185,97,"powerOn")+F([[240,132],[132,132]])+TL(185,152,"powerOff"));
+const FIG_REG=svg(720,225,
+  CST(20,20,680,190,"On",[])+L(360,46,360,210,{d:true})+
+  INIT(50,110)+F([[57,110],[88,110]])+ST(90,90,100,40,"Clock")+F([[190,102],[238,102]])+TL(214,94,"coor")+ST(240,90,100,40,"Coords")+F([[240,122],[192,122]])+TL(214,142,"clk")+
+  INIT(390,110)+F([[397,110],[428,110]])+ST(430,90,100,40,"SoundOn")+F([[530,102],[578,102]])+TL(554,94,"mute")+ST(580,90,100,40,"SoundOff")+F([[580,122],[532,122]])+TL(554,142,"snd")+
+  T(190,196,"Image régió",{c:'st',a:'middle'})+T(530,196,"Sound régió",{c:'st',a:'middle'}));
+const FIG_HIST=svg(720,250,
+  INIT(120,40)+F([[127,40],[218,40]])+CST(220,20,480,160,"Working",["exit / save"])+
+  INIT(250,95)+F([[257,95],[298,95]])+ST(300,75,120,40,"Drafting")+F([[420,95],[518,95]])+TL(469,87,"submit")+ST(520,75,140,40,"Reviewing")+
+  HIST(250,150)+ST(20,197,120,44,"Paused")+F([[320,180],[320,219],[142,219]])+TL(230,212,"pause")+
+  F([[80,197],[80,150],[237,150]])+TL(160,142,"resume"));
+const FIG_PRIO=svg(720,190,
+  CST(20,20,400,150,"S",[])+INIT(40,112)+F([[47,112],[58,112]])+ST(60,90,120,44,"S1")+F([[180,112],[268,112]])+TL(224,104,"e")+ST(270,90,120,44,"S2")+
+  F([[420,112],[558,112]])+TL(490,104,"e")+ST(560,90,120,44,"T"));
+const FIG_GUARD=svg(700,160,
+  INIT(85,20)+F([[85,27],[85,58]])+ST(30,60,110,44,"Idle")+F([[140,72],[300,72],[300,32],[398,32]])+TL(220,64,"go [x > 0]")+ST(400,10,110,44,"A")+
+  F([[140,95],[300,95],[300,132],[398,132]])+TL(220,113,"go [x < 5]")+ST(400,110,110,44,"B"));
+
+const FIG_SD_BASIC=svg(720,335,
+  LL(110,10,":Client",290)+LL(330,10,":Server",290)+LL(560,140,":Logger",122)+
+  FOUND(20,108,60,"start")+MSG(110,328,90,"request(data)",'sync')+MSG(330,112,118,"ok",'reply')+
+  MSG(330,521,154,"«create»",'create')+MSG(330,558,200,"log(e)",'async')+LOST(560,690,230,"alert")+
+  MSG(330,550,290,"«destroy»",'async')+XDEL(560,290)+MSG(110,328,315,"close",'async'));
+const FIG_SD_FRAG=svg(720,370,
+  LL(100,10,":User",330)+LL(340,10,":ATM",330)+LL(590,10,":Bank",330)+
+  FRAG(40,50,640,95,"loop(1,3)",[])+MSG(100,338,85,"enterPin(p)",'async')+MSG(340,588,110,"verify(p)",'sync')+MSG(590,342,134,"result",'reply')+
+  FRAG(40,160,640,110,"alt",[{y:182,t:"[result = ok]"},{y:236,t:"[else]"}])+MSG(340,102,205,"cash",'async')+MSG(340,102,258,"showError",'async')+
+  FRAG(40,285,640,52,"opt",[{y:304,t:"[receipt]"}])+MSG(340,102,326,"printReceipt",'async'));
+const FIG_SD_WEAK=svg(520,165,LL(120,10,"A",130)+LL(400,10,"B",130)+MSG(120,398,70,"x",'async')+MSG(120,398,115,"y",'async'));
+const FIG_SD_3=svg(560,195,LL(90,10,"A",170)+LL(280,10,"B",170)+LL(470,10,"C",170)+MSG(90,278,70,"m1",'async')+MSG(470,282,105,"m2",'async')+MSG(280,92,145,"m3",'async'));
+const FIG_LAMP_SM=svg(720,200,
+  INIT(40,62)+F([[47,62],[98,62]])+ST(100,40,110,44,"Off")+F([[210,52],[388,52]])+TL(299,44,"on / ledOn")+ST(390,40,110,44,"Bright")+
+  ST(570,30,130,64,"Dimmed",["entry / setLevel"])+F([[500,55],[568,55]])+TL(534,47,"dim")+F([[570,80],[502,80]])+TL(536,100,"bright")+
+  F([[440,84],[440,150],[160,150],[160,86]])+TL(300,143,"off / ledOff")+F([[635,94],[635,180],[130,180],[130,86]])+TL(380,173,"off / ledOff"));
+const FIG_LAMP_SD=svg(600,275,LL(90,10,"App",235)+LL(300,10,"Lamp",235)+LL(500,10,"LED",235)+
+  MSG(90,298,60,"on",'async')+MSG(300,498,95,"ledOn()",'async')+MSG(90,298,130,"dim",'async')+MSG(300,498,165,"setLevel()",'async')+
+  MSG(90,298,200,"off",'async')+MSG(300,498,235,"ledOff()",'async'));
+
+const REL=[
+  "<b>A (+ −):</b> A következtetés első fele igaz, a második fele hamis.",
+  "<b>B (− +):</b> A következtetés első fele hamis, a második fele igaz.",
+  "<b>C (+ + −):</b> A következtetés mindkét fele igaz, de a következtetés maga hamis.",
+  "<b>D (+ + +):</b> A következtetés mindkét fele igaz, és a következtetés is igaz.",
+  "<b>E (− −):</b> A következtetés mindkét fele hamis."
+];
+
+/* ===== Fejezetek ===== */
+const CH=[];
+
+CH.push({id:"bevezeto", grp:"Kezdés", title:"Így használd", html:`
+<h2>Így használd</h2>
+<p>Ez a gyakorló a LAB7 anyagát fedi le: <b>UML állapotgépek</b> (14. előadás) és <b>interakciók, szekvenciadiagram</b> (15. előadás). Ugyanúgy működik, mint a LAB6-os: fejezetek elmélettel és ábrákkal, a végükön kérdések. Rossz válasznál azt is megmondja, miért rossz, amit választottál.</p>
+<div class="key"><b>Mi vár a laboron (a többi csoport anyagai alapján).</b>
+<ul class="tight">
+<li><b>Beugró:</b> 4 kérdés egyetlen diagramról. Vagy állapotgép (mosógép history-val), vagy szekvenciadiagram (szinkron/aszinkron hívás, opt, létrehozás). 2 relációanalízis, 1 egyválasztós, 1 all-or-nothing.</li>
+<li><b>Kiugró 1. feladat:</b> szöveges leírás + állapotgép + szekvenciadiagram ugyanarról a rendszerről, 4 részkérdés. „Az életvonalhoz érkező üzenetek az állapotgép eseményei, az általa küldött üzenetek az akciói.”</li>
+<li><b>Kiugró 2. feladat:</b> egy elvont állapotgép (S1, S2, S21…) vagy szekvenciadiagram (a:A, b:B…), 4 állítás a relációanalízis kulcsával, legördülőből választva.</li>
+<li>A kiugróhoz 85% kell, vagyis a 8 alkérdésből legalább 7.</li>
+</ul></div>
+<p>Javasolt sorrend: elmélet (állapotgép, majd szekvencia, majd a kettő kapcsolata), utána a „Korábbi labor” fejezetek, amelyek a többi csoport valódi feladatait mutatják, végül a próbavizsgák. A rajzolós részhez a „Kiválóan megfelelt” csoportban van útmutató.</p>
+<div class="trap"><b>Cheat sheet:</b> a laborfeladatoknál használható, a beugrón <b>nem</b>.</div>
+`, quiz:[]});
+
+CH.push({id:"sm-alap", grp:"Állapotgép", title:"Állapotgép alapok", html:`
+<h2>Állapotgép alapok</h2>
+<p>Az állapotgép eseményvezérelt, <b>reaktív</b> viselkedést ír le: a rendszer egy állapotban várakozik, egy esemény érkezik, a rendszer reagál rá (esetleg állapotot vált), majd újra vár. Egy egyszerű állapotgépben egy pillanatban pontosan egy állapot aktív.</p>
+${fig(FIG_SM_BASIC,"Elektromos ajtó: két állapot, két átmenet. A „/” után az effekt, vagyis a kimenő akció áll.")}
+<h3>Az átmenet címkéje</h3>
+${fig(FIG_SM_SYNTAX,"Formátum: <b>trigger [őrfeltétel] / effekt</b>. Mindhárom rész elhagyható.")}
+<p>Az átmenet jelentése: ha a forrásállapotban vagyunk, <b>és</b> megérkezik a trigger esemény, <b>és</b> az őrfeltétel igaz, akkor végrehajtjuk az effektet, és a célállapot lesz az új állapot.</p>
+<ul class="tight">
+<li><b>Trigger:</b> a bemenő esemény, amire az állapotgép reagál (amit <i>kap</i>).</li>
+<li><b>Őrfeltétel</b> [szögletes zárójelben]: ha hamis, az átmenet nem tüzel.</li>
+<li><b>Effekt</b> (a „/” után): kimenő akció, amit az állapotgép <i>végrehajt vagy elküld</i>.</li>
+<li><b>Kezdőállapot</b> (teli kör): ide lép a gép induláskor. <b>Végállapot</b> (céltábla): a régió befejeződött.</li>
+</ul>
+<div class="key"><b>Nem kezelt esemény:</b> ha egy állapotban olyan esemény érkezik, amire nincs engedélyezett átmenet (nincs ilyen triggerű átmenet, vagy hamis az őrfeltétele), az állapotgép az eseményt <b>eldobja</b>, és ugyanabban az állapotban marad. Nem jegyzi meg későbbre.</div>
+<div class="trap"><b>Csapda:</b> az állapot neve legyen főnév vagy melléknév (Nyitva, Cooking, Idle), ne cselekvés. A cselekvés az átmeneten van.</div>
+`, quiz:[
+ {id:"sa1", type:"single", q:"Mi az átmenet címkéjének helyes formája?", opts:["trigger [őrfeltétel] / effekt","[őrfeltétel] trigger / effekt","effekt / trigger [őrfeltétel]","trigger / [őrfeltétel] effekt"], ans:0, ex:"Trigger, szögletes zárójelben az őrfeltétel, perjel után az effekt.", oe:["Igen.","Az őrfeltétel a trigger után áll.","Az effekt mindig a perjel után, a végén áll.","Az őrfeltétel a perjel előtt áll, az effekttől függetlenül."]},
+ {id:"sa2", type:"rel", s1:"Ha az Opened állapotban open esemény érkezik, a gép az Opened állapotban marad.", s2:"Az UML szerint a nem kezelt eseményt az állapotgép eldobja.", ans:3, ex:"Opened-ből nincs open triggerű átmenet, ezért az esemény eldobódik, és a gép marad. Mindkettő igaz, és ez az oka.", rr:{r1:"nincs open triggerű átmenet az Opened állapotból.", r2:"engedélyezett átmenet nélkül az esemény eldobódik.", rc:"épp az eldobás miatt marad az állapot."}},
+ {id:"sa3", type:"multi", q:"Melyik állítások igazak?", opts:["Az állapot neve lehetőleg főnév vagy melléknév (pl. Nyitva).","Az effekt az állapotgép kimenete, amit az átmenet tüzelésekor végrehajt.","Az őrfeltétel akkor is engedélyezi az átmenetet, ha a trigger esemény nem érkezett meg.","Egy egyszerű (nem összetett) állapotgépben egy pillanatban pontosan egy állapot aktív.","Az állapotgép ugyanúgy egyetlen forgatókönyvet ír le, mint a szekvenciadiagram."], ans:[0,1,3], ex:"Az őrfeltétel csak a trigger mellé ad feltételt. Az állapotgép a teljes viselkedést írja le, a szekvenciadiagram csak egy forgatókönyvet.", oe:["Igaz.","Igaz: a „/” után álló akció.","Hamis: a trigger kell, az őrfeltétel csak szűri.","Igaz.","Hamis: az állapotgép a teljes viselkedést (sok lefutást) írja le."]},
+ {id:"sa4", type:"single", fig:fig(FIG_SM_SYNTAX), q:"Waiting állapotban receive esemény érkezik, de az invalid hamis. Mi történik?", opts:["Az esemény eldobódik, a gép Waitingben marad, a sendError nem fut le","A sendError lefut, de a gép Waitingben marad","A gép Closingba lép sendError nélkül","Az esemény megőrződik, és később feldolgozódik"], ans:0, ex:"Hamis őrfeltétel mellett nincs engedélyezett átmenet, az esemény eldobódik.", oe:["Igen.","Az effekt csak akkor fut, ha az átmenet tüzel.","Az átmenet egészében nem tüzel, állapotváltás sincs.","Az alap UML-ben a nem kezelt esemény elveszik (deferred eseményt nem tárgyalunk)."]}
+]});
+
+CH.push({id:"sm-viselkedes", grp:"Állapotgép", title:"Entry, exit, belső átmenet", html:`
+<h2>Entry, exit és a végrehajtás sorrendje</h2>
+<ul class="tight">
+<li><b>entry / …</b>: lefut, valahányszor külső átmeneten keresztül <b>belépünk</b> az állapotba.</li>
+<li><b>exit / …</b>: lefut, valahányszor <b>kilépünk</b> az állapotból.</li>
+<li><b>do / …</b>: az entry után indul, és addig fut, amíg véget nem ér, vagy ki nem lépünk.</li>
+</ul>
+<p>Ha egy akciót több átmenetnél is végre kell hajtani (például a sütés bármilyen okból történő befejezésekor kikapcsolni a magnetront), érdemes az exit-be vagy az entry-be tenni, így nem kell minden átmenetre külön felírni.</p>
+${fig(FIG_SM_ENTRY,"Bal oldalt belső átmenet az állapot dobozában, jobb oldalt önhurok. A kettő nem ugyanaz!")}
+<div class="trap"><b>Csapda: belső átmenet és önhurok.</b> A belső átmenet (az állapot dobozába írt „tick / updateDisplay”) nem hagyja el az állapotot, ezért se exit, se entry nem fut. Az önhurok kilép, majd újra belép: lefut az exit, az effekt és az entry. Összetett állapotnál az önhurok ráadásul a kezdőállapotba „reseteli” az alállapotokat.</div>
+<h3>Sorrend tüzeléskor</h3>
+${fig(FIG_ORDER,"A {A, A1} konfigurációban érkező e: <b>xA1, xA, t, eB, eB1</b>.")}
+<ol class="steps">
+<li><b>Exit viselkedések belülről kifelé</b>: előbb a legbelső elhagyott állapoté, utána a tartalmazóé.</li>
+<li><b>Az átmenet effektje.</b></li>
+<li><b>Entry viselkedések kívülről befelé</b>: előbb a tartalmazóé, utána a belsőé.</li>
+</ol>
+<div class="key"><b>Kiugró-tipp:</b> „A Cooking állapotban érkező timeUp hatására előbb a beep, majd a magnetronOff” – hamis, ha a magnetronOff a Cooking exit-je és a beep az átmenet effektje. Az exit mindig az effekt előtt fut.</div>
+`, quiz:[
+ {id:"sv1", type:"single", fig:fig(FIG_ORDER), q:"A {A, A1} konfigurációban e esemény érkezik. Milyen sorrendben futnak a viselkedések?", opts:["xA1, xA, t, eB, eB1","xA, xA1, t, eB1, eB","t, xA1, xA, eB, eB1","xA1, xA, eB, eB1, t"], ans:0, ex:"Exit belülről kifelé, effekt, entry kívülről befelé.", oe:["Igen.","Az exit belülről kifelé halad, az entry kívülről befelé.","Az effekt a kilépések után jön, nem előttük.","Az effekt a belépések előtt fut, nem utánuk."]},
+ {id:"sv2", type:"rel", s1:"Önhurok átmenet tüzelésekor az állapot exit és entry viselkedése is lefut.", s2:"Az önhurok kilép az állapotból, majd újra belép.", ans:3, ex:"Mindkettő igaz, és a kilépés–belépés az oka.", rr:{r1:"az önhurok külső átmenet, kilép és belép.", r2:"az önhurok forrása és célja ugyanaz az állapot.", rc:"a kilépés és az újrabelépés miatt fut az exit és az entry."}},
+ {id:"sv3", type:"rel", s1:"A belső átmenet (például tick / updateDisplay az állapot dobozában) tüzelésekor lefut az entry viselkedés.", s2:"A belső átmenet nem hagyja el az állapotot.", ans:1, ex:"A belső átmenet nem lép ki, ezért entry sem fut. A második igaz.", rr:{r1:"nincs belépés, így entry sem fut.", r2:"a belső átmenet az állapotban marad."}},
+ {id:"sv4", type:"multi", q:"Melyik állítások igazak?", opts:["Ha egy akciót több bejövő átmenet esetén is végre kell hajtani, érdemes a célállapot entry viselkedésébe tenni.","Az exit viselkedés csak akkor fut le, ha az állapotot önhurokkal hagyjuk el.","Az entry viselkedés minden külső átmeneten keresztüli belépéskor lefut.","A do viselkedés az entry előtt indul el.","Egy átmenet tüzelésekor az exit az effekt előtt fut."], ans:[0,2,4], ex:"Exit minden kilépéskor, entry minden belépéskor; a do az entry után indul.", oe:["Igaz: így egy helyen szerepel.","Hamis: minden kilépéskor lefut, bármelyik átmenettel lépünk ki.","Igaz.","Hamis: az entry után indul.","Igaz: exit, effekt, entry a sorrend."]}
+]});
+
+CH.push({id:"sm-osszetett", grp:"Állapotgép", title:"Összetett állapotok", html:`
+<h2>Összetett állapotok és állapotkonfiguráció</h2>
+<ul class="tight">
+<li><b>OR-finomítás (hierarchia):</b> az összetett állapotnak egy régiója van, abban pontosan egy alállapot aktív.</li>
+<li><b>AND-finomítás (ortogonális régiók):</b> több régió, szaggatott vonallal elválasztva. Mindegyik régióban egyszerre egy-egy állapot aktív.</li>
+</ul>
+<p>Összetett állapotok esetén nem egy aktív állapot van, hanem <b>aktív állapotkonfiguráció</b>: az összes aktív állapot halmaza, kívülről befelé. Például {On, Playing}.</p>
+${fig(FIG_COMP,"Off-ból powerOn: belépünk az On-ba, majd annak kezdőállapota szerint a Playingbe. Konfiguráció: {On, Playing}.")}
+<ul class="tight">
+<li><b>Átmenet a határra</b> (implicit belépés): a régió kezdőállapota lesz aktív. Ezért kell minden régióba kezdőállapot.</li>
+<li><b>Átmenet egy belső állapotba</b> (explicit belépés): közvetlenül az lesz aktív.</li>
+<li><b>Átmenet a határról indul</b> (pl. powerOff): <b>bármelyik</b> alállapotból tüzelhet, és mindegyikből kilép.</li>
+<li><b>Átmenet egy alállapotból indul</b>: csak akkor tüzel, ha az az alállapot aktív.</li>
+</ul>
+${fig(FIG_REG,"AND-finomítás: két ortogonális régió. Egy érvényes konfiguráció: {On, Clock, SoundOn}.")}
+<h3>Prioritás</h3>
+${fig(FIG_PRIO,"{S, S1}-ben érkező e: a belső (S1 → S2) átmenetnek nagyobb a prioritása, mint a határról indulónak (S → T).")}
+<div class="key"><b>Érvényes konfiguráció:</b> a legfelső szinten pontosan egy aktív állapot; minden aktív OR-finomításban pontosan egy; minden AND-régióban pontosan egy.</div>
+<div class="trap"><b>Csapda:</b> ortogonális régiókban ugyanaz az esemény egy lépésen belül mindkét régióban okozhat átmenetet. Nem „csak az egyik” tüzel.</div>
+`, quiz:[
+ {id:"so1", type:"single", fig:fig(FIG_COMP), q:"Off állapotban powerOn esemény érkezik. Mi lesz az új konfiguráció?", opts:["{On, Playing}","{On}","{Playing}","{On, Paused}"], ans:0, ex:"A határra mutató átmenet után a régió kezdőállapota (Playing) aktiválódik.", oe:["Igen.","Összetett állapotban egy alállapotnak is aktívnak kell lennie.","A tartalmazó On is része a konfigurációnak.","A kezdőállapot a Playingre mutat, nem a Pausedre."]},
+ {id:"so2", type:"rel", fig:fig(FIG_COMP), s1:"Az {On, Paused} konfigurációban érkező powerOff hatására a gép az Off állapotba lép.", s2:"A powerOff átmenet az On határáról indul, így bármely alállapotában érvényes.", ans:3, ex:"Mindkettő igaz, és a határról induló átmenet az oka.", rr:{r1:"a powerOff az On bármely alállapotából Off-ba visz.", r2:"a powerOff az On keretéről indul.", rc:"a határról induló átmenet minden alállapotra érvényes."}},
+ {id:"so3", type:"single", fig:fig(FIG_REG), q:"Melyik érvényes állapotkonfiguráció?", opts:["{On, Clock, SoundOff}","{On, Clock}","{On, Clock, Coords, SoundOn}","{Clock, SoundOn}"], ans:0, ex:"Mindkét régióban pontosan egy állapot aktív, és a tartalmazó On is benne van.", oe:["Igen.","A Sound régióból is kell egy aktív állapot.","Egy régióban (Image) nem lehet két aktív állapot.","A tartalmazó On állapot is része a konfigurációnak."]},
+ {id:"so4", type:"rel", fig:fig(FIG_PRIO), s1:"Az {S, S1} konfigurációban érkező e hatására a gép az {S, S2} konfigurációba kerül.", s2:"Az alállapotból induló átmenet prioritása nagyobb, mint a tartalmazó állapotból indulóé.", ans:3, ex:"Mindkét átmenet engedélyezett és konfliktusban van; a belső nyer. Mindkettő igaz, és ez az oka.", rr:{r1:"az S1 → S2 átmenet tüzel.", r2:"az UML prioritási szabálya.", rc:"a prioritás dönti el, hogy nem az S → T tüzel."}},
+ {id:"so5", type:"multi", q:"Melyik állítások igazak?", opts:["Ha az átmenet egy összetett állapot határára mutat, a régió kezdőállapota lesz aktív.","Ortogonális (AND) régiók közül egyszerre csak az egyik aktív.","Minden régióba érdemes kezdőállapotot rajzolni.","Egy összetett állapot határáról induló átmenet bármelyik alállapotból tüzelhet.","Összetett állapotban egyszerre csak a legbelső állapot aktív, a tartalmazó nem."], ans:[0,2,3], ex:"AND-régiók mindegyike aktív; a konfiguráció a tartalmazókat is tartalmazza.", oe:["Igaz: implicit belépés.","Hamis: mindegyik régió aktív, mindegyikben egy-egy állapottal.","Igaz.","Igaz.","Hamis: a tartalmazó állapot is aktív, a konfiguráció része."]}
+]});
+
+CH.push({id:"sm-history", grp:"Állapotgép", title:"History", html:`
+<h2>History pszeudoállapot</h2>
+<p>A history (H) egy összetett állapot régiójában megjegyzi, melyik alállapot volt aktív a <b>legutóbbi kilépéskor</b>. Ha egy átmenet a H-ba vezet, oda tér vissza.</p>
+${fig(FIG_HIST,"{Working, Reviewing}-ben pause, majd resume: újra {Working, Reviewing}.")}
+<ul class="tight">
+<li><b>Shallow history (H):</b> csak a legfelső szintű alállapotot jegyzi meg. Ha az maga is összetett, annak a kezdőállapotába lép.</li>
+<li><b>Deep history (H*):</b> a teljes belső hierarchiát megjegyzi.</li>
+<li><b>Ha még nem volt aktív</b> a régió: ha a H-ból indul átmenet, az jelöli ki a célt; ha nem, az alapértelmezett belépés (kezdőállapot) lép életbe.</li>
+<li>A H-ba vezető átmenet <b>belép</b> a tartalmazó állapotba, tehát annak entry viselkedése lefut.</li>
+</ul>
+<div class="trap"><b>Csapda:</b> a history <b>állapotot</b> jegyez meg, eseményt nem. „Az {S3}-ban érkező e2 eseményt a gép megjegyzi, és a visszatéréskor dolgozza fel; mert a history a beérkezett eseményeket is megőrzi” – mindkét fele hamis (E).</div>
+<div class="trap"><b>Csapda:</b> „…az S22 újra aktív lesz; mert az e4 átmenet az S2 határára vezet” – ha az e4 a H-ba vezet, az első fele igaz, a második hamis (A). A határra vezető átmenet a kezdőállapotba vinne.</div>
+`, quiz:[
+ {id:"sh1", type:"single", fig:fig(FIG_HIST), q:"A {Working, Reviewing} konfigurációban pause, majd resume érkezik. Mi lesz a konfiguráció?", opts:["{Working, Reviewing}","{Working, Drafting}","{Paused}","{Working}"], ans:0, ex:"A resume a H-ba vezet, amely a legutóbbi alállapotot (Reviewing) állítja vissza.", oe:["Igen.","Ez a kezdőállapot lenne, ha a resume a Working határára vezetne.","A resume elhagyja a Paused állapotot.","A Working egy alállapotának is aktívnak kell lennie."]},
+ {id:"sh2", type:"rel", fig:fig(FIG_HIST), s1:"Ha a Working még sosem volt aktív, a H-ba érkező átmenet a Drafting állapotot aktiválja.", s2:"Ha nincs megjegyzett állapot, és a H-ból nem indul átmenet, az alapértelmezett aktiválás lép életbe.", ans:3, ex:"Mindkettő igaz, és ez az oka.", rr:{r1:"a régió kezdőállapota a Drafting.", r2:"ez a history alapértelmezett viselkedése.", rc:"az alapértelmezett aktiválás miatt lesz Drafting."}},
+ {id:"sh3", type:"rel", fig:fig(FIG_HIST), s1:"A Paused állapotban érkező submit eseményt a gép megjegyzi, és a Workingbe visszatéréskor feldolgozza.", s2:"A history pszeudoállapot az érkezett eseményeket is megőrzi.", ans:4, ex:"A nem kezelt esemény eldobódik, a history állapotot jegyez meg, nem eseményt. Mindkettő hamis.", rr:{r1:"Pausedben nincs submit átmenet, ezért az esemény eldobódik.", r2:"a history csak a legutóbbi aktív állapotot jegyzi meg."}},
+ {id:"sh4", type:"multi", fig:fig(FIG_HIST), q:"Melyik állítások igazak?", opts:["A shallow history (H) csak a legfelső szintű alállapotot jegyzi meg.","A deep history (H*) a teljes hierarchiát megjegyzi.","A pause hatására lefut a save viselkedés.","A history-ba vezető átmenetnél a tartalmazó állapot entry viselkedése nem fut le."], ans:[0,1,2], ex:"A pause kilép a Workingből, ezért fut a save (exit). A H-ba vezető átmenet belép a tartalmazó állapotba, így annak entry-je is fut.", oe:["Igaz.","Igaz.","Igaz: a save a Working exit viselkedése.","Hamis: a H-ba vezető átmenet belép a tartalmazó állapotba, tehát az entry lefut."]}
+]});
+
+CH.push({id:"sm-szemantika", grp:"Állapotgép", title:"Szemantika, teljesség", html:`
+<h2>Eseményfeldolgozás, teljesség, egyértelműség</h2>
+<h3>Run-to-completion (RTC)</h3>
+<p>Az események egy eseménytárba (event pool) kerülnek. A gép egyszerre <b>egy</b> eseményt dolgoz fel, és amíg nem végzett vele, újat nem vesz ki. Egy lépés:</p>
+<ol class="steps">
+<li>Kiválaszt egy eseményt.</li>
+<li>Összegyűjti az engedélyezett átmeneteket: aktív a forrás, a trigger egyezik, és az őrfeltétel igaz.</li>
+<li>0 engedélyezett átmenet: az esemény eldobódik. 1: tüzel. Több: konfliktus esetén prioritás (az alállapotból induló nyer), ha az sem dönt, <b>nemdeterminisztikus</b> választás. Különböző ortogonális régiókban lévő átmenetek egy lépésben együtt is tüzelhetnek.</li>
+<li>Tüzelés: exit-ek belülről kifelé, effekt, entry-k kívülről befelé.</li>
+</ol>
+${fig(FIG_GUARD,"x = 3 esetén mindkét őrfeltétel igaz: két engedélyezett átmenet, a modell nem egyértelmű.")}
+<div class="key"><b>Teljesség (completeness):</b> minden állapot–esemény–őrfeltétel-kiértékelés kombinációra <b>legalább</b> egy viselkedés definiált.<br><b>Egyértelműség (unambiguity):</b> minden ilyen kombinációra <b>legfeljebb</b> egy viselkedés definiált (nincs nemdeterminizmus).</div>
+<div class="trap"><b>Csapda:</b> „Az állapotgép teljes; mert minden állapotból indul legalább egy átmenet” – a második igaz lehet, de a teljességhez minden <b>eseményre</b> kellene átmenet minden állapotban. A teljesség jellemzően hamis (B).</div>
+<h3>Completion transition</h3>
+<p>Trigger nélküli átmenet: akkor tüzel, ha a forrásállapot befejeződött (az entry és a do véget ért; összetett állapotnál minden régió elérte a végállapotot).</p>
+`, quiz:[
+ {id:"ss1", type:"single", fig:fig(FIG_GUARD), q:"Idle állapotban x = 3 mellett go érkezik. Mi igaz?", opts:["Mindkét átmenet engedélyezett: a modell nem egyértelmű (nemdeterminisztikus)","Egyik sem tüzel","Mindkét átmenet tüzel","Csak az A felé menő tüzel, mert az van feljebb"], ans:0, ex:"3 > 0 és 3 < 5 is igaz, így két engedélyezett átmenet van, és ugyanabban a régióban csak egy tüzelhet.", oe:["Igen.","Mindkét őrfeltétel igaz.","Ugyanabból az állapotból egy régióban csak egy átmenet tüzelhet.","A rajzolt elhelyezkedés nem ad prioritást."]},
+ {id:"ss2", type:"rel", fig:fig(FIG_GUARD), s1:"Az állapotgép a go eseményre nézve az Idle állapotban teljes.", s2:"Minden x értékre legalább az egyik őrfeltétel igaz.", ans:3, ex:"x > 0 vagy x < 5 minden számra igaz. Mindkettő igaz, és ez az oka.", rr:{r1:"go-ra minden x-nél van engedélyezett átmenet.", r2:"az x ≤ 0 számok az x < 5, a többi az x > 0 alá esik.", rc:"a lefedés miatt teljes."}},
+ {id:"ss3", type:"multi", q:"Melyik állítások igazak?", opts:["Run-to-completion: egy esemény feldolgozása alatt nem kezdődik újabb esemény feldolgozása.","Teljesség: minden állapot–esemény–őrfeltétel kombinációra legalább egy viselkedés definiált.","Egyértelműség: minden ilyen kombinációra legfeljebb egy viselkedés definiált.","Ha nincs engedélyezett átmenet, a gép az eseményt sorban tartja, amíg lesz.","A completion transitionnek nincs trigger eseménye."], ans:[0,1,2,4], ex:"Engedélyezett átmenet nélkül az esemény eldobódik.", oe:["Igaz.","Igaz.","Igaz.","Hamis: eldobja.","Igaz: a forrásállapot befejeződése indítja."]},
+ {id:"ss4", type:"rel", s1:"Egy állapotgép biztosan teljes, ha minden állapotából indul legalább egy átmenet.", s2:"A teljesség azt kívánja meg, hogy minden állapotban minden eseményre legyen definiált viselkedés.", ans:1, ex:"Egy-egy kimenő átmenet nem elég: minden eseményre kellene. A második igaz.", rr:{r1:"egy átmenet állapotonként nem fed le minden eseményt.", r2:"ez a teljesség definíciója."}}
+]});
+
+CH.push({id:"sd-alap", grp:"Szekvencia", title:"Szekvenciadiagram alapok", html:`
+<h2>Szekvenciadiagram alapok</h2>
+<p>A szekvenciadiagram egy <b>forgatókönyvet</b> ír le: szereplők (életvonalak) közötti üzenetváltásokat. Részleges viselkedés, egy példa, nem a teljes működés. Az idő fentről lefelé telik, de a távolság nem arányos az idővel.</p>
+${fig(FIG_SD_BASIC)}
+<div class="tablewrap"><table>
+<tr><th>Jel</th><th>Jelentés</th></tr>
+<tr><td>Teli vonal, <b>teli</b> nyílhegy</td><td><b>Szinkron hívás</b>: a hívó blokkol, amíg választ nem kap. Lehet válaszüzenete.</td></tr>
+<tr><td>Teli vonal, <b>nyitott</b> nyílhegy</td><td><b>Aszinkron üzenet</b> (jelzés vagy aszinkron hívás): a küldő nem vár.</td></tr>
+<tr><td><b>Szaggatott</b> vonal, nyitott hegy</td><td><b>Válaszüzenet</b> (reply) egy szinkron hívásra.</td></tr>
+<tr><td>Szaggatott nyíl az életvonal <b>fejére</b></td><td><b>Létrehozás</b> (create): az életvonal ott kezdődik, előtte nem létezik.</td></tr>
+<tr><td>X az életvonal végén</td><td><b>Törlés</b>: az életvonal megszűnik.</td></tr>
+<tr><td>Pötty a nyíl elején</td><td><b>Talált (found) üzenet</b>: a küldő ismeretlen vagy nem lényeges.</td></tr>
+<tr><td>Pötty a nyíl végén</td><td><b>Elveszett (lost) üzenet</b>: a címzett ismeretlen vagy a leírás hatókörén kívül van.</td></tr>
+</table></div>
+<ul class="tight">
+<li>Az <b>életvonal</b> egy szerepet jelöl (nem objektumpéldányt), ezért a fejében a nevet <b>nem</b> húzzuk alá. Lehet neve, típusa, vagy mindkettő (a:A).</li>
+<li>Az üzeneteknek lehetnek argumentumai: placeOrder(cart). A „–” tetszőleges értéket jelent.</li>
+<li>A futási specifikáció (keskeny téglalap az életvonalon) azt jelzi, mikor aktív egy szereplő. Nem kötelező.</li>
+</ul>
+<div class="key"><b>„Egyszálú működés mellett” a beugrón:</b> szinkron hívás után a hívó addig nem küld újabb üzenetet, amíg a válasz meg nem érkezik. Aszinkron üzenet után a küldő nem vár, rögtön mehet tovább.</div>
+`, quiz:[
+ {id:"sd1", type:"multi", fig:fig(FIG_SD_BASIC), q:"Melyik állítások igazak az ábrára?", opts:["A request(data) szinkron hívás.","Az ok a request válaszüzenete.","A close aszinkron üzenet.","A start talált üzenet: a küldője nem ismert vagy nem lényeges.","Az alert elveszett üzenet: nincs ismert címzettje.","A Logger életvonal az interakció elejétől létezik."], ans:[0,1,2,3,4], ex:"A Loggert a Server hozza létre a «create» üzenettel.", oe:["Igaz: teli nyílhegy.","Igaz: szaggatott vonal visszafelé.","Igaz: nyitott nyílhegy, teli vonal.","Igaz: pötty a nyíl elején.","Igaz: pötty a nyíl végén.","Hamis: a Logger feje lejjebb van, a create üzenet hozza létre."]},
+ {id:"sd2", type:"rel", fig:fig(FIG_SD_BASIC), s1:"Egyszálú működés mellett a Client a request elküldése után az ok megérkezéséig nem küld újabb üzenetet.", s2:"A request szinkron hívás.", ans:3, ex:"A szinkron hívás blokkolja a hívót. Mindkettő igaz, és ez az oka.", rr:{r1:"a Client vár a válaszra.", r2:"teli nyílhegy.", rc:"a szinkron hívás blokkol."}},
+ {id:"sd3", type:"rel", fig:fig(FIG_SD_BASIC), s1:"A Server a log(e) elküldése után megvárja a Logger válaszát.", s2:"A log(e) aszinkron üzenet.", ans:1, ex:"Aszinkron üzenetre nincs várakozás. A második igaz.", rr:{r1:"aszinkron üzenet után a küldő nem vár.", r2:"nyitott nyílhegy."}},
+ {id:"sd4", type:"single", fig:fig(FIG_SD_BASIC), q:"Mit jelöl az X a Logger életvonal végén?", opts:["Az életvonal megszűnését (törlés)","Egy elveszett üzenetet","A párhuzamos végrehajtás végét","Egy kivételt"], ans:0, ex:"Az X a törlést jelzi: utána az életvonal nem fogad üzenetet.", oe:["Igen.","Az elveszett üzenet jele pötty a nyíl végén.","Párhuzamosságot a par fragmens jelöl.","Kivételt a szekvenciadiagram így nem jelöl."]},
+ {id:"sd5", type:"rel", s1:"Az életvonal fejében a nevet alá kell húzni.", s2:"Az életvonal egy szerepet (role) jelöl, nem objektumpéldányt.", ans:1, ex:"Mivel szerep, nem kell aláhúzni. A második igaz.", rr:{r1:"aláhúzás a példánydiagramon kell, itt nem.", r2:"az életvonal ConnectableElement-et, szerepet jelöl."}}
+]});
+
+CH.push({id:"sd-fragmens", grp:"Szekvencia", title:"Kombinált fragmensek", html:`
+<h2>Kombinált fragmensek</h2>
+<p>Bekeretezett rész, bal felső sarkában az operátorral. Egy vagy több operandusa lehet (szaggatott vonal választja el őket), mindegyiknek lehet őrfeltétele.</p>
+${fig(FIG_SD_FRAG)}
+<div class="tablewrap"><table>
+<tr><th>Operátor</th><th>Jelentés</th></tr>
+<tr><td><b>alt</b></td><td>Választás az operandusok közül; legfeljebb egy hajtódik végre. Ha több őrfeltétel igaz, nemdeterminisztikusan választ. Az [else] akkor fut, ha a többi hamis.</td></tr>
+<tr><td><b>opt</b></td><td>Egy operandusú alt: vagy lefut, vagy üres. Ha az őrfeltétel hamis, a benne lévő üzenetek nem mennek el.</td></tr>
+<tr><td><b>loop(min, max)</b></td><td>Ciklus alsó és felső korláttal. loop(1,3): legalább egyszer, legfeljebb háromszor.</td></tr>
+<tr><td><b>break</b></td><td>Ha teljesül, az operandusa fut le az interakció maradéka helyett.</td></tr>
+<tr><td><b>par</b></td><td>Az operandusok párhuzamosan, tetszőlegesen átlapolva futnak.</td></tr>
+<tr><td><b>seq, strict, critical</b></td><td>Sorrendezés: gyenge (alapértelmezett), szigorú, kritikus szakasz.</td></tr>
+<tr><td><b>neg, assert, ignore, consider</b></td><td>Tiltott, kötelező, figyelmen kívül hagyott, figyelembe vett viselkedés (részletesen nem tárgyaljuk).</td></tr>
+<tr><td><b>ref</b></td><td>Interakció használata: egy másik szekvenciadiagramra hivatkozik. Kapun (gate) keresztül léphet be üzenet.</td></tr>
+</table></div>
+<div class="trap"><b>Csapda:</b> ami a fragmensen <b>kívül</b> van, az a fragmenstől függetlenül lefut. „A showStatus csak akkor kerül elküldésre, ha előtte a turnOn is” – hamis, ha a showStatus az opt-on kívül áll.</div>
+`, quiz:[
+ {id:"sf1", type:"single", fig:fig(FIG_SD_FRAG), q:"Hányszor küldheti a User az enterPin üzenetet egy lefutásban?", opts:["1–3 alkalommal","Pontosan háromszor","0–3 alkalommal","Pontosan egyszer"], ans:0, ex:"loop(1,3): legalább egyszer, legfeljebb háromszor.", oe:["Igen.","A felső korlát 3, de kevesebb is lehet.","Az alsó korlát 1, tehát legalább egyszer lefut.","Többször is ismétlődhet."]},
+ {id:"sf2", type:"rel", fig:fig(FIG_SD_FRAG), s1:"Egy lefutásban a User a cash és a showError üzenetet is megkaphatja.", s2:"Az alt operandusai közül legfeljebb egy hajtódik végre.", ans:1, ex:"Csak az egyik operandus fut. A második igaz.", rr:{r1:"a két üzenet ugyanannak az alt-nak két operandusában van.", r2:"az alt egy operandust választ."}},
+ {id:"sf3", type:"rel", fig:fig(FIG_SD_FRAG), s1:"Ha a [receipt] őrfeltétel hamis, a User nem kapja meg a printReceipt üzenetet.", s2:"A printReceipt egy opt fragmensben van.", ans:3, ex:"Mindkettő igaz, és az opt az oka.", rr:{r1:"hamis feltételnél az opt üres.", r2:"az opt keretén belül áll.", rc:"az opt miatt marad el."}},
+ {id:"sf4", type:"multi", q:"Melyik állítások igazak?", opts:["Az opt egy operandusú alt.","A break operandusa az interakció maradéka helyett hajtódik végre.","A par operandusai tetszőleges átlapolással futhatnak.","A ref egy másik interakcióra hivatkozik.","Az alt több igaz őrfeltétel esetén mindegyik operandust végrehajtja."], ans:[0,1,2,3], ex:"Az alt egyet választ, nemdeterminisztikusan, ha több igaz.", oe:["Igaz.","Igaz.","Igaz.","Igaz: interaction use.","Hamis: egyet választ."]}
+]});
+
+CH.push({id:"sd-szemantika", grp:"Szekvencia", title:"Szekvencia szemantika", html:`
+<h2>A szekvenciadiagram jelentése</h2>
+<p>Egy üzenet két <b>esemény-előfordulás</b>: a küldése (<code>!m</code>) és a fogadása (<code>?m</code>). A diagram ezekre csak <b>részleges rendezést</b> ad, ezért több lefutás (trace) is érvényes lehet.</p>
+<ol class="steps">
+<li>Az életvonalak egymástól függetlenül működnek.</li>
+<li>Egy üzenet fogadása a küldése után van (okozatiság).</li>
+<li>Egy életvonalon belül a rajzolt sorrend kötött (fentről lefelé).</li>
+</ol>
+${fig(FIG_SD_WEAK,"Érvényes trace-ek: !x ?x !y ?y, illetve !x !y ?x ?y. A ?x és a !y között nincs sorrend.")}
+${fig(FIG_SD_3,"Az m1 és az m2 küldése között nincs sorrend: a C akár előbb is küldheti az m2-t, mint az A az m1-et.")}
+<ul class="tight">
+<li>A trace-ek lehetnek <b>érvényesek</b>, <b>érvénytelenek</b> (ezt a neg, assert adja) vagy <b>nem eldönthetők</b> (inconclusive).</li>
+<li>A sorszámozás (1: m1, 2: m2) aszinkron üzeneteknél félrevezető lehet, mert nem garantálja a sorrendet.</li>
+<li>Egyszálú, szinkron hívásláncnál a sorrend jól meghatározott; elosztott, aszinkron rendszerben sok lefutás lehetséges.</li>
+</ul>
+`, quiz:[
+ {id:"se1", type:"multi", fig:fig(FIG_SD_WEAK), q:"Melyik trace érvényes?", opts:["!x ?x !y ?y","!x !y ?x ?y","!x !y ?y ?x","!y !x ?x ?y"], ans:[0,1], ex:"A-n !x < !y, B-n ?x < ?y, és a fogadás a küldés után van.", oe:["Igaz.","Igaz: a ?x és a !y sorrendje kötetlen.","Hamis: a B-n ?x-nek ?y előtt kell lennie.","Hamis: az A-n !x-nek !y előtt kell lennie."]},
+ {id:"se2", type:"rel", fig:fig(FIG_SD_3), s1:"A C életvonal elküldheti az m2-t azelőtt, hogy az A elküldené az m1-et.", s2:"Különböző életvonalak eseményei között csak az üzenetküldés–fogadás okozatiság ad sorrendet.", ans:3, ex:"A !m1 és a !m2 között nincs okozatiság. Mindkettő igaz, és ez az oka.", rr:{r1:"a !m2 és a !m1 sorrendje kötetlen.", r2:"ez a részleges rendezés szabálya.", rc:"mivel nincs köztük üzenet, nincs kötött sorrend."}},
+ {id:"se3", type:"rel", s1:"Egy szekvenciadiagram a rendszer összes lehetséges viselkedését leírja.", s2:"A szekvenciadiagram egy forgatókönyvet, részleges viselkedést ír le.", ans:1, ex:"Csak egy forgatókönyvet mutat. A második igaz.", rr:{r1:"nem a teljes viselkedést, csak egy példát.", r2:"„Interactions do not tell the complete story.”"}},
+ {id:"se4", type:"single", q:"Mit jelent a !m1 és a ?m1 egy trace-ben?", opts:["Az m1 küldését és fogadását, két külön esemény-előfordulást","Az m1 kezdetét és végét","Az m1 tiltását és engedélyezését","Ugyanazt az eseményt két életvonalon"], ans:0, ex:"! a küldés, ? a fogadás.", oe:["Igen.","Nem időtartamot jelöl, hanem két külön eseményt.","A tiltást a neg fragmens fejezi ki.","Két különböző esemény: küldés és fogadás."]}
+]});
+
+CH.push({id:"sm-sd", grp:"Kapcsolat", title:"Állapotgép + szekvencia", html:`
+<h2>Állapotgép és szekvenciadiagram együtt</h2>
+<p>A kiugró első feladata mindig ilyen: egy leírás, egy állapotgép és egy szekvenciadiagram ugyanarról a rendszerről. A kapcsolat:</p>
+<div class="key">Az objektum életvonalához <b>érkező</b> üzenetek (a válaszüzenetek kivételével) az állapotgép <b>eseményei</b> (triggerek). Az objektum által <b>küldött</b> üzenetek az állapotgép <b>akciói</b>: entry, exit vagy átmenet-effekt.</div>
+${fig(FIG_LAMP_SM,"A Lamp állapotgépe.")}
+${fig(FIG_LAMP_SD,"Egy lehetséges forgatókönyv.")}
+<h3>Módszer</h3>
+<ol class="steps">
+<li><b>Írd fel a kezdő konfigurációt</b> (itt {Off}).</li>
+<li><b>Haladj lefelé a szekvenciadiagramon.</b> Minden beérkező üzenetnél nézd meg az állapotgépen: van-e engedélyezett átmenet? Ha van, írd fel, milyen akciók futnak (exit, effekt, entry), és mi az új konfiguráció.</li>
+<li><b>Hasonlítsd össze</b> a kimenő üzeneteket az akciókkal: ugyanazok-e, ugyanabban a sorrendben?</li>
+<li><b>Külön kezeld a leírást:</b> „a leírásnak megfelelően” kérdésnél a szöveget vesd össze a modellel; „az állapotgép szerint” kérdésnél csak a modellt nézd.</li>
+</ol>
+<div class="trap"><b>Csapda:</b> ha a szekvenciadiagram olyan üzenetet mutat, amit az állapotgép az adott állapotban nem küldene (például egy második magnetronOn, miközben az ajtó becsukása után a gép Idle-be lép), akkor „az állapotgép szerint is elküldi” állítás hamis, még akkor is, ha az indoklás (a Cooking entry-je a magnetronOn) igaz. Ez B.</div>
+<div class="trap"><b>Csapda:</b> az időzítőtől jövő eseményt (timeUp, exitDelayOver) a szekvenciadiagram talált (found) üzenetként is mutathatja. Ez nem ellentmondás: az állapotgépnek csak az számít, hogy az esemény megérkezik.</div>
+`, quiz:[
+ {id:"sl1", type:"single", q:"Melyik szabály köti össze az objektum állapotgépét és a szekvenciadiagramot?", opts:["Az életvonalhoz érkező üzenetek az állapotgép eseményei, az általa küldöttek az akciói","Az általa küldött üzenetek az állapotgép eseményei","Az állapotgép minden állapota egy életvonal","A szekvenciadiagram üzenetei az állapotok nevei"], ans:0, ex:"Bejövő üzenet = trigger, kimenő üzenet = akció.", oe:["Igen.","Fordítva: a küldött üzenetek az akciók.","Az életvonalak szereplők, nem állapotok.","Az üzenetek események és akciók, nem állapotnevek."]},
+ {id:"sl2", type:"rel", s1:"A setLevel() üzenetet az állapotgép szerint a Dimmed entry viselkedése küldi.", s2:"A dim átmenetnek nincs effektje.", ans:2, ex:"Mindkettő igaz, de az ok az entry viselkedés, nem az, hogy a dim-nek nincs effektje. C.", rr:{r1:"a Dimmed entry-je a setLevel.", r2:"a dim átmeneten nincs „/”.", rc:"az entry miatt küldi, nem azért, mert az átmenetnek nincs effektje."}},
+ {id:"sl3", type:"rel", s1:"A szekvenciadiagram végén a Lamp az állapotgép Off állapotában van.", s2:"Az utolsó esemény, amelyet a Lamp kap, az off.", ans:3, ex:"A Dimmed-ből az off az Off-ba visz. Mindkettő igaz, és ez az oka.", rr:{r1:"Dimmed → off → Off.", r2:"az utolsó beérkező üzenet az off.", rc:"az off esemény viszi Off-ba."}},
+ {id:"sl4", type:"multi", q:"Melyik állítások igazak?", opts:["Ha a szekvenciadiagramon a dim után egy ledOn() üzenet következne, az ellentmondana az állapotgépnek.","A forgatókönyv egy lehetséges lefutás; az állapotgép több lefutást is megenged.","Az on üzenetre a Lamp válaszüzenetet küld.","A ledOff() az off átmenet effektje."], ans:[0,1,3], ex:"Válaszüzenet nincs a diagramon, minden üzenet aszinkron.", oe:["Igaz: a dim-re a gép setLevel-t küld, nem ledOn-t.","Igaz.","Hamis: nincs szaggatott válasznyíl.","Igaz: „off / ledOff”."]}
+]});
+
+/* ===== Összefoglaló ===== */
+CH.push({id:"osszefoglalo", grp:"Összefoglaló", title:"Összefoglaló (puska)", html:`
+<h2>Összefoglaló</h2>
+<h3>Állapotgép</h3>
+<ul class="tight">
+<li>Címke: <b>trigger [őrfeltétel] / effekt</b>. A trigger bejön, az effekt kimegy.</li>
+<li>Nem kezelt esemény: <b>eldobódik</b>, nincs állapotváltás.</li>
+<li>Sorrend: <b>exit belülről kifelé → effekt → entry kívülről befelé</b>.</li>
+<li>Belső átmenet: nincs exit/entry. Önhurok: exit, effekt, entry (összetett állapotnál a kezdőállapotba reset).</li>
+<li>Határra mutató átmenet: kezdőállapot. Határról induló átmenet: bármely alállapotból.</li>
+<li>Alállapotból induló átmenet <b>nagyobb prioritású</b>, mint a tartalmazóból induló.</li>
+<li>Konfiguráció: minden aktív állapot, kívülről befelé, minden ortogonális régióból egy.</li>
+<li>H: legfelső szint; H*: teljes mélység. A history <b>állapotot</b> jegyez meg, eseményt nem. A H-ba vezető átmenet belép a tartalmazóba (entry fut).</li>
+<li>Teljes: legalább egy viselkedés minden állapot–esemény–őrfeltétel kombinációra. Egyértelmű: legfeljebb egy.</li>
+</ul>
+<h3>Szekvenciadiagram</h3>
+<ul class="tight">
+<li>Teli nyílhegy: <b>szinkron</b> (vár). Nyitott: <b>aszinkron</b> (nem vár). Szaggatott: <b>válasz</b>.</li>
+<li>Szaggatott nyíl a fejre: <b>létrehozás</b>, előtte az életvonal nem létezik. X: törlés.</li>
+<li>Pötty elöl: <b>found</b> (ismeretlen küldő). Pötty hátul: <b>lost</b> (ismeretlen címzett).</li>
+<li>alt: legfeljebb egy operandus; opt: vagy lefut, vagy üres; loop(min,max); break: a maradék helyett.</li>
+<li>Ami a fragmensen kívül van, az a feltételtől függetlenül lefut.</li>
+<li>Részleges rendezés: csak az életvonalon belüli sorrend és a küldés→fogadás kötött.</li>
+</ul>
+<h3>Kapcsolat</h3>
+<div class="key">Bejövő üzenet = esemény (trigger). Kimenő üzenet = akció (entry, exit, effekt). Válaszüzenet nem esemény. Kövesd lépésenként a konfigurációt, és hasonlítsd össze a kimenő üzeneteket az akciókkal.</div>
+`, quiz:[]});
+
+/* ===== Jelölés-gyakorló ===== */
+const DR=[
+ {a:"Állapot", s:ST(60,12,110,38,"Idle"), e:"Lekerekített téglalap: állapot. A neve főnév vagy melléknév."},
+ {a:"Állapot entry/exit viselkedéssel", s:ST(50,4,130,54,"Cooking",["entry / on","exit / off"]), e:"Rekeszben az entry, exit, do viselkedések vagy belső átmenetek."},
+ {a:"Kezdőállapot", s:INIT(115,31), e:"Teli kör: ide lép a gép (vagy a régió) induláskor."},
+ {a:"Végállapot", s:FIN(115,31), e:"Céltábla: a régió befejeződött."},
+ {a:"Shallow history", s:HIST(115,31,false), e:"H: a régió legutóbbi legfelső szintű alállapotát állítja vissza."},
+ {a:"Deep history", s:HIST(115,31,true), e:"H*: a teljes belső hierarchiát visszaállítja."},
+ {a:"Átmenet triggerrel, őrfeltétellel, effekttel", s:F([[20,40],[210,40]])+TL(115,30,"e [x > 0] / a"), e:"trigger [őrfeltétel] / effekt."},
+ {a:"Ortogonális régiók", s:`<rect class="bx" x="40" y="4" width="150" height="54" rx="10"/>`+L(115,8,115,54,{d:true}), e:"Szaggatott vonal az összetett állapotban: párhuzamos (AND) régiók."},
+ {a:"Szinkron hívás", s:MSG(20,210,36,"call()",'sync'), e:"Teli nyílhegy: a hívó vár a válaszra."},
+ {a:"Aszinkron üzenet", s:MSG(20,210,36,"signal",'async'), e:"Nyitott nyílhegy, teli vonal: a küldő nem vár."},
+ {a:"Válaszüzenet", s:MSG(210,20,36,"result",'reply'), e:"Szaggatott vonal: válasz egy szinkron hívásra."},
+ {a:"Talált üzenet", s:FOUND(30,210,36,"tick"), e:"Pötty a nyíl elején: ismeretlen vagy nem lényeges küldő."},
+ {a:"Elveszett üzenet", s:LOST(20,200,36,"alert"), e:"Pötty a nyíl végén: ismeretlen címzett."},
+ {a:"Életvonal", s:LL(115,2,":Server",30), e:"Fej és szaggatott vonal: egy szereplő (szerep) az interakcióban."},
+ {a:"Életvonal törlése", s:`<line class="ln ds" x1="115" y1="2" x2="115" y2="31"/>`+XDEL(115,40), e:"X az életvonal végén: a szereplő megszűnik."},
+ {a:"opt fragmens", s:FRAG(30,4,170,54,"opt",[{y:22,t:"[ok]"}]), e:"Vagy lefut a tartalma (ha a feltétel igaz), vagy üres."},
+ {a:"loop fragmens", s:FRAG(30,4,170,54,"loop(1,3)",[]), e:"Ciklus alsó és felső korláttal."},
+ {a:"alt fragmens", s:FRAG(30,4,170,54,"alt",[{y:22,t:"[a]"},{y:50,t:"[else]"}]), e:"Választás: legfeljebb egy operandus fut."}
+];
+CH.push({id:"jeloles", grp:"Gyakorlás", title:"Jelölés-gyakorló", html:`
+<h2>Jelölés-gyakorló</h2>
+<p>Megjelenik egy jel, válaszd ki, mit jelent. Annyiszor csinálhatod, ahányszor akarod.</p>
+<div class="drill" id="drill"></div>
+`, quiz:[]});
+
+/* ===== Korábbi laborok ábrái ===== */
+const K_SD=svg(720,275,LL(110,10,"WebUI",230)+LL(330,10,"OrderService",230)+LL(640,10,"Mailer",230)+LL(500,88,"Order",152)+
+  MSG(110,328,60,"placeOrder(cart)",'sync')+MSG(330,463,102,"create(items)",'create')+MSG(330,638,150,"sendConfirmation(email)",'async')+MSG(330,112,205,"orderId",'reply'));
+const K_SM=svg(720,235,INIT(40,52)+F([[47,52],[98,52]])+ST(100,30,120,44,"Created")+F([[220,52],[478,52]])+TL(349,44,"paymentReceived / reserveStock")+ST(480,30,120,44,"Paid")+
+  F([[140,74],[140,178]])+TL(130,130,"cancel",'end')+ST(100,180,120,44,"Cancelled")+F([[520,74],[520,130],[190,130],[190,178]])+TL(355,122,"cancel / refund")+
+  F([[570,74],[570,178]])+TL(580,130,"ship / notifyCustomer",'start')+ST(510,180,120,44,"Shipped"));
+const K_SD2=svg(720,385,LL(90,10,"Shop",340)+LL(470,10,"PaymentProvider",340)+LL(640,10,"Warehouse",340)+LL(270,46,"Order",300)+
+  MSG(90,233,60,"create",'create')+MSG(470,272,110,"paymentReceived",'async')+MSG(270,638,145,"reserveStock()",'async')+
+  FRAG(30,170,670,175,"alt",[{y:190,t:"[customer cancels]"},{y:292,t:"[else]"}])+MSG(90,268,215,"cancel",'async')+MSG(270,468,240,"refund()",'async')+MSG(270,638,265,"releaseStock()",'async')+
+  MSG(640,272,307,"ship",'async')+MSG(270,92,332,"notifyCustomer",'async'));
+const K_S=svg(720,335,INIT(105,80)+F([[105,87],[105,138]])+ST(40,140,130,54,"S1",["entry / a1"])+
+  CST(260,40,420,200,"S2",["entry / a2","exit / a3"])+INIT(290,165)+F([[297,165],[338,165]])+ST(340,145,110,40,"S21")+F([[450,165],[538,165]])+TL(494,157,"e2 / a4")+ST(540,145,110,40,"S22")+HIST(320,215)+
+  F([[170,160],[258,160]])+TL(214,152,"e1")+F([[600,145],[600,18],[60,18],[60,138]])+TL(330,13,"e5 [x > 0] / a5")+
+  ST(470,270,110,40,"S3")+F([[560,240],[560,268]])+TL(570,258,"e3",'start')+F([[470,290],[320,290],[320,228]])+TL(395,283,"e4")+
+  F([[525,310],[525,325],[105,325],[105,196]])+TL(315,319,"e5"));
+
+const W_SM=svg(720,295,INIT(80,60)+F([[80,67],[80,118]])+ST(30,120,100,44,"Idle")+
+  CST(230,40,470,160,"Running",["entry / lockDoor","exit / unlockDoor"])+INIT(260,140)+F([[267,140],[298,140]])+ST(300,120,120,40,"Washing")+F([[420,140],[538,140]])+TL(479,132,"washDone")+ST(540,120,120,40,"Rinsing")+HIST(270,180)+
+  F([[130,130],[228,130]])+TL(179,122,"start")+F([[230,155],[132,155]])+TL(181,173,"cancel")+F([[600,120],[600,18],[110,18],[110,118]])+TL(355,13,"rinseDone / beep")+
+  F([[480,200],[480,238]])+TL(490,222,"pause",'start')+ST(420,240,120,40,"Paused")+F([[420,260],[270,260],[270,193]])+TL(345,253,"resume"));
+const A_SM=svg(720,235,INIT(60,40)+F([[60,47],[60,98]])+ST(10,100,100,40,"Disarmed")+CST(260,20,440,200,"Active",[])+
+  INIT(300,80)+F([[307,80],[338,80]])+ST(340,62,110,36,"Arming")+F([[395,98],[395,138]])+TL(405,122,"exitDelayOver",'start')+ST(340,140,110,36,"Armed")+
+  F([[450,158],[518,158]])+TL(484,150,"motion")+ST(520,135,170,54,"Triggered",["entry / sirenOn; alert"])+
+  F([[110,110],[258,110]])+TL(184,102,"arm")+F([[260,130],[112,130]])+TL(172,152,"disarm [codeValid] / sirenOff"));
+const A_SD=svg(720,320,LL(80,10,"Keypad",285)+LL(270,10,"AlarmSystem",285)+LL(470,10,"MotionSensor",285)+LL(650,10,"Siren",285)+
+  MSG(80,268,60,"arm",'async')+FOUND(390,272,95,"exitDelayOver")+MSG(470,272,130,"motion",'async')+MSG(270,648,165,"sirenOn()",'async')+
+  LOST(270,390,200,"alert(zone)")+MSG(80,268,235,"disarm(code)",'async')+MSG(270,648,270,"sirenOff()",'async'));
+const A_ABC=svg(600,300,LL(120,10,"a:A",255)+LL(300,10,"b:B",255)+LL(480,10,"c:C",255)+
+  FOUND(30,118,60,"m1")+MSG(120,298,90,"m2",'sync')+MSG(300,478,120,"m3",'sync')+MSG(480,302,148,"m3",'reply')+MSG(300,122,178,"m2",'reply')+
+  FRAG(20,195,540,60,"opt",[{y:214,t:"[ok]"}])+MSG(120,478,240,"m4",'async')+LOST(120,240,275,"m5"));
+
+const T_SD=svg(720,250,LL(90,10,"Sensor",210)+LL(280,10,"Thermostat",210)+LL(480,10,"Heater",210)+LL(650,10,"Display",210)+
+  MSG(90,278,60,"temperature()",'async')+FRAG(150,80,390,90,"opt",[{y:99,t:"[t < target]"}])+MSG(280,478,125,"turnOn()",'sync')+MSG(480,282,152,"ok",'reply')+
+  MSG(280,648,200,"showStatus(status)",'async'));
+const M_SM=svg(720,240,INIT(40,62)+F([[47,62],[98,62]])+ST(100,40,130,44,"Idle")+ST(430,30,170,64,"Cooking",["entry / magnetronOn","exit / magnetronOff"])+
+  F([[230,52],[428,52]])+TL(329,44,"start [time > 0]")+F([[430,78],[232,78]])+TL(329,96,"timeUp / beep")+ST(260,180,150,44,"DoorOpened")+
+  F([[130,84],[130,202],[258,202]])+TL(140,150,"open",'start')+F([[520,94],[520,202],[412,202]])+TL(530,150,"open",'start')+
+  F([[330,180],[330,120],[200,120],[200,86]])+TL(265,114,"close"));
+const M_SD=svg(720,395,LL(90,10,"Panel",355)+LL(280,10,"Microwave",355)+LL(470,10,"Magnetron",355)+LL(640,10,"Door",355)+
+  MSG(90,278,60,"start",'async')+MSG(280,468,95,"magnetronOn()",'async')+MSG(640,282,130,"open",'async')+MSG(280,468,165,"magnetronOff()",'async')+
+  MSG(640,282,200,"close",'async')+MSG(280,468,235,"magnetronOn()",'async')+FOUND(180,278,275,"timeUp")+MSG(280,468,310,"magnetronOff()",'async')+MSG(280,92,345,"beep()",'async'));
+const M_S=svg(720,325,INIT(150,40)+F([[150,47],[150,98]])+ST(95,100,110,44,"S1")+
+  CST(290,20,410,170,"S2",["entry / a3"])+INIT(330,120)+F([[337,120],[378,120]])+ST(380,100,110,40,"S21")+F([[490,120],[568,120]])+TL(529,112,"e2 / a1")+ST(570,100,110,40,"S22")+
+  F([[205,110],[288,110]])+TL(246,102,"e1 [x > 0]")+F([[290,140],[207,140]])+TL(248,158,"e3 / a2")+
+  ST(420,240,110,44,"S3")+F([[625,140],[625,262],[532,262]])+TL(635,205,"e4",'start')+F([[130,144],[130,255],[418,255]])+TL(275,248,"e1 [x < 5]")+
+  F([[475,284],[475,310],[80,310],[80,146]])+TL(275,303,"e2"));
+
+const KINTRO=`<p>Jellemezze az állításokat a reláció analízis kulcsa alapján!</p>`;
+const EXINTRO=`<div class="key"><b>Úgy csináld, mint élesben:</b> beugró: 4 kérdés, cheat sheet nélkül. Kiugró: 8 alkérdés, legalább 7 kell (85%). Válaszolj mindenre, és a végén add be; a magyarázatot a beadás után kapod.</div>`;
+
+CH.push({id:"lab-kedd", grp:"Korábbi laborok", title:"Kedd 16 (rendelés)", html:`<h2>Korábbi labor: páratlan kedd 16</h2><p>A kedd délutáni csoport valódi LAB7 beugrója és kiugrója, újrarajzolva.</p>${EXINTRO}`, quiz:[], exam:[
+ {title:"I. rész: beugró", intro:"", qs:[
+  {id:"kb1", type:"rel", fig:fig(K_SD), s1:"Az Order életvonal az interakció kezdetén még nem létezik.", s2:"Az Order életvonalat az OrderService hozza létre a create létrehozás üzenettel.", ans:3, ex:"A szaggatott nyíl az Order fejére mutat: létrehozás. Mindkettő igaz, és ez az oka.", rr:{r1:"az Order feje lejjebb van, előtte nem létezik.", r2:"szaggatott nyíl a fejre: create.", rc:"a létrehozás miatt nem létezik előtte."}},
+  {id:"kb2", type:"rel", fig:fig(K_SD), s1:"Egyszálú működés mellett a WebUI életvonal a placeOrder üzenet elküldése után, a válasz megérkezése előtt is küldhet újabb üzenetet.", s2:"A placeOrder üzenetre az OrderService életvonal válaszüzenettel felel.", ans:1, ex:"A placeOrder szinkron (teli nyílhegy), a WebUI vár. A második igaz (orderId).", rr:{r1:"a placeOrder szinkron hívás, a hívó blokkol.", r2:"az orderId szaggatott válaszüzenet."}},
+  {id:"kb3", type:"single", fig:fig(K_SD), q:"Mit tesz az OrderService életvonal a sendConfirmation üzenet elküldése után?", opts:["Megvárja, amíg a Mailer elküldi az e-mailt, és csak utána válaszol a WebUI-nak.","Megvárja az Order életvonal válaszát, mert a létrehozás üzenet szinkron hívás.","Nem vár a Mailer válaszára, és visszaküldheti az orderId értéket.","Megvárja, amíg a WebUI visszaigazolja a rendelést, és csak utána küldi el az orderId értéket."], ans:2, ex:"A sendConfirmation aszinkron (nyitott nyílhegy), nincs mire várni.", oe:["Aszinkron üzenetnél a küldő nem vár.","A create már a sendConfirmation előtt volt, és nincs rá válasz.","Igen.","A WebUI semmit nem küld a placeOrder után."]},
+  {id:"kb4", type:"multi", fig:fig(K_SD), q:"Az ábra alapján melyik állítások igazak?", opts:["A Mailer életvonalat az OrderService hozza létre a sendConfirmation üzenettel.","A Mailer életvonal a sendConfirmation fogadása után válaszüzenetet küld az OrderService-nek.","Az Order életvonal a diagramon egyetlen üzenetet sem küld.","A placeOrder(cart) üzenet a cart értéket argumentumként adja át az OrderService-nek."], ans:[2,3], ex:"A Mailer az elejétől létezik, és nem válaszol.", oe:["Hamis: a Mailer feje fent van, létezik az elejétől; a sendConfirmation sima aszinkron üzenet.","Hamis: nincs szaggatott válasznyíl.","Igaz.","Igaz."]}
+ ]},
+ {title:"II. rész: kiugró, 1. feladat", intro:`<div class="spec">Egy webáruház rendeléskezelését modellezzük. A rendelést (<b>Order</b>) a bolt (<b>Shop</b>) hozza létre, ekkor a rendelés létrehozott (<b>Created</b>) állapotú. Fizetés után (a <b>paymentReceived</b> jelzést a fizetési szolgáltató, a <b>PaymentProvider</b> küldi) a rendelés kifizetett (<b>Paid</b>) lesz, és lefoglalja a termékeket a raktárban (<b>Warehouse</b>, <b>reserveStock</b>). A vásárló a kiszállításig lemondhatja a rendelést (<b>cancel</b>), ekkor a rendelés lemondott (<b>Cancelled</b>) lesz. Kifizetett rendelés lemondásakor a rendelés visszautaltatja az árat (<b>refund</b>), és felszabadítja a lefoglalt termékeket (<b>releaseStock</b>). Amikor a raktár feladta a csomagot (<b>ship</b>), a rendelés kiszállított (<b>Shipped</b>) lesz, és értesíti a boltot (<b>notifyCustomer</b>); ezután már nem mondható le.</div><p>Az Order állapotgépe:</p>${fig(K_SM)}<p>Egy lehetséges forgatókönyv. Az Order életvonalhoz érkező üzenetek (a válaszüzenetek kivételével) az állapotgép eseményei, az Order által küldöttek az akciói.</p>${fig(K_SD2)}`, qs:[
+  {id:"ko1", type:"rel", s1:"A szekvenciadiagramon a cancel üzenet az Order életvonal Paid állapotában érkezik.", s2:"Az Order életvonal a cancel fogadása előtt már megkapta a paymentReceived üzenetet.", ans:3, ex:"Created → paymentReceived → Paid, utána jön a cancel. Mindkettő igaz, és ez az oka.", rr:{r1:"a cancel előtt a gép Paidben van.", r2:"a paymentReceived az alt előtt érkezik.", rc:"a paymentReceived vitte Paidbe."}},
+  {id:"ko2", type:"rel", s1:"Az állapotgépen a [customer cancels] operandusban küldött minden üzenetnek van megfelelő akciója.", s2:"Az állapotgépen a Paid állapotból induló, cancel eseményre triggerelődő átmenet effektje a refund.", ans:1, ex:"A releaseStock() nem szerepel az állapotgépen. A második igaz.", rr:{r1:"a releaseStock() üzenetnek nincs megfelelője az állapotgépen.", r2:"„cancel / refund” a Paidből."}},
+  {id:"ko3", type:"multi", q:"Melyik állítások igazak a leírás és a modellek összhangjára?", opts:["A Created állapotból induló cancel átmenethez is refund effekt kellene, mert a leírás szerint lemondáskor visszautalják az árat.","Az állapotgép szerint a Shipped állapotban érkező cancel hatására a rendelés a Cancelled állapotba kerül.","A create létrehozás üzenet után az Order a kezdőállapotból a Created állapotba kerül.","Az állapotgép a leírásnak megfelelően a Created és a Paid állapotban is lehetővé teszi a lemondást."], ans:[2,3], ex:"Visszautalás csak kifizetett rendelésnél kell. Shippedből nincs cancel átmenet.", oe:["Hamis: a leírás szerint csak a kifizetett rendelésnél kell visszautalni.","Hamis: Shippedből nincs cancel átmenet, az esemény eldobódik.","Igaz.","Igaz."]},
+  {id:"ko4", type:"multi", q:"Melyik állítások igazak az állapotgép és a szekvenciadiagram kapcsolatára?", opts:["Az alt fragmens [else] operandusa végén az Order a Shipped állapotban van.","Az Order életvonal már a create üzenet fogadása előtt is fogadhat üzenetet.","A szekvenciadiagram szerint egy lefutásban a refund() és a notifyCustomer is elküldésre kerülhet.","Az állapotgépen a reserveStock a Paid állapot entry viselkedése."], ans:[0], ex:"Az alt két operandusa kizárja egymást; a reserveStock átmenet-effekt.", oe:["Igaz: Paid → ship → Shipped.","Hamis: a create előtt az életvonal nem létezik.","Hamis: az alt-ból csak egy operandus fut.","Hamis: a paymentReceived átmenet effektje („/ reserveStock”)."]}
+ ]},
+ {title:"II. rész: kiugró, 2. feladat", intro:`<p>Adott az alábbi állapotgép. A kapcsos zárójel az aktív állapotkonfigurációt jelöli.</p>${fig(K_S)}`, qs:[
+  {id:"ks1", type:"rel", s1:"Az {S2, S22} konfigurációban, x > 0 esetén érkező e5 hatására lefut az a3 viselkedés.", s2:"Az x > 0 őrfeltételű, e5 eseményre triggerelődő átmenet kilép az S2 állapotból.", ans:3, ex:"Kilépéskor fut az S2 exit-je (a3). Mindkettő igaz, és ez az oka.", rr:{r1:"az a3 az S2 exit viselkedése.", r2:"az S22 → S1 átmenet elhagyja az S2-t.", rc:"a kilépés miatt fut az exit."}},
+  {id:"ks2", type:"rel", s1:"Az {S2, S22} konfigurációban, x ≤ 0 esetén érkező e5 hatására az állapotkonfiguráció nem változik.", s2:"Az S3 állapotból is indul e5 eseményre triggerelődő átmenet.", ans:2, ex:"Hamis őrfeltétel: eldobódik. Az S3-ból induló e5 igaz, de nem aktív, nem ez az ok. C.", rr:{r1:"nincs engedélyezett átmenet, az esemény eldobódik.", r2:"az S3 → S1 átmenet e5-re tüzel.", rc:"az S3 nem aktív, így nincs köze a dologhoz."}},
+  {id:"ks3", type:"rel", s1:"Az {S3} konfigurációban érkező e2 eseményt a gép megjegyzi, és az S2-be való visszatéréskor dolgozza fel.", s2:"A history pszeudoállapot a beérkezett eseményeket is megőrzi.", ans:4, ex:"A nem kezelt esemény eldobódik; a history állapotot jegyez meg. Mindkettő hamis.", rr:{r1:"S3-ban nincs e2 átmenet, az esemény elveszik.", r2:"a history csak a legutóbbi alállapotot jegyzi meg."}},
+  {id:"ks4", type:"rel", s1:"Ha a gép az {S2, S22} konfigurációban van, és e3, majd e4 érkezik, az S22 újra aktív lesz.", s2:"Az e4 eseményre triggerelődő átmenet az S2 állapot határára vezet.", ans:0, ex:"Az e4 a H-ba vezet, ami visszaállítja az S22-t. A második hamis: nem a határra, hanem a H-ba mutat.", rr:{r1:"a shallow history visszaállítja az S22-t.", r2:"az e4 a H pszeudoállapotba vezet; a határra vezető átmenet az S21-be vinne."}}
+ ]}
+]});
+
+CH.push({id:"lab-sz14", grp:"Korábbi laborok", title:"Szerda 14 (mosógép, riasztó)", html:`<h2>Korábbi labor: szerda 14</h2><p>A szerdai kora délutáni csoport valódi LAB7 feladatai, újrarajzolva.</p>${EXINTRO}`, quiz:[], exam:[
+ {title:"I. rész: beugró", intro:"", qs:[
+  {id:"wb1", type:"rel", fig:fig(W_SM), s1:"Ha a gép a Rinsing állapotból került a Paused állapotba, akkor a Paused állapotban érkező resume hatására a Rinsing állapot újra aktív lesz.", s2:"A resume eseményre triggerelődő átmenet a Running állapot history pszeudoállapotába vezet.", ans:3, ex:"A H visszaállítja a Rinsinget. Mindkettő igaz, és ez az oka.", rr:{r1:"a history a legutóbbi alállapotot, a Rinsinget állítja vissza.", r2:"a resume nyíl a H-ba mutat.", rc:"a history miatt tér vissza a Rinsingbe."}},
+  {id:"wb2", type:"rel", fig:fig(W_SM), s1:"A Rinsing állapotban érkező cancel esemény hatástalan.", s2:"A cancel eseményre triggerelődő átmenet a Running összetett állapot határáról indul.", ans:1, ex:"A határról induló átmenet bármelyik alállapotból tüzel, tehát Rinsingből is. A második igaz.", rr:{r1:"a cancel a Rinsingből is Idle-be visz.", r2:"a cancel a Running keretéről indul."}},
+  {id:"wb3", type:"single", fig:fig(W_SM), q:"Melyik állapotkonfiguráció lesz aktív, ha a gép Idle-ben van, és start érkezik?", opts:["{Running, Washing, Rinsing}","{Running, Washing}","{Running}","{Washing}"], ans:1, ex:"A határra mutató start után a kezdőállapot (Washing) lesz aktív.", oe:["Egy régióban csak egy alállapot lehet aktív.","Igen.","Az összetett állapotban egy alállapotnak is aktívnak kell lennie.","A tartalmazó Running is része a konfigurációnak."]},
+  {id:"wb4", type:"multi", fig:fig(W_SM), q:"Melyik állítások igazak?", opts:["A Running állapotban érkező pause hatására lefut az unlockDoor viselkedés.","Az Idle állapotban érkező start hatására a lockDoor és az unlockDoor viselkedés is lefut.","A Washing állapotban érkező washDone hatására a lockDoor viselkedés is lefut.","A Rinsing állapotban érkező rinseDone hatására az unlockDoor és a beep viselkedés is lefut."], ans:[0,3], ex:"Az exit (unlockDoor) csak a Runningből kilépéskor fut, az entry (lockDoor) csak belépéskor.", oe:["Igaz: a pause kilép a Runningből.","Hamis: belépéskor csak az entry (lockDoor) fut.","Hamis: a washDone a Runningen belül marad, nincs entry.","Igaz: kilépés (unlockDoor), majd effekt (beep)."]}
+ ]},
+ {title:"II. rész: kiugró, 1. feladat", intro:`<div class="spec">Egy lakásriasztó központi egységét (<b>AlarmSystem</b>) modellezzük. Alaphelyzetben a rendszer hatástalanított (<b>Disarmed</b>). A kezelőpanelen (<b>Keypad</b>) élesíthető (<b>arm</b>), ekkor a rendszer aktív (<b>Active</b>): először kilépési késleltetés következik (<b>Arming</b>), ennek lejártakor (<b>exitDelayOver</b>) a rendszer éles üzemmódba kerül (<b>Armed</b>). Éles üzemmódban a mozgásérzékelő (<b>MotionSensor</b>) jelzésére (<b>motion</b>) a rendszer riaszt (<b>Triggered</b>): bekapcsolja a szirénát (<b>Siren</b>, <b>sirenOn</b>), és riasztást küld a távfelügyeleti központnak (<b>MonitoringCenter</b>, <b>alert</b>). A rendszer a kezelőpanelen helyes kóddal bármikor hatástalanítható (<b>disarm</b>): a késleltetés alatt, éles üzemmódban és riasztás közben is. Hatástalanításkor a sziréna kikapcsol (<b>sirenOff</b>), és a rendszer újra hatástalanított.</div>${fig(A_SM)}<p>Egy lehetséges forgatókönyv:</p>${fig(A_SD)}`, qs:[
+  {id:"ak1", type:"rel", s1:"A szekvenciadiagramon az alert üzenetnek nincs címzettje és válaszüzenete.", s2:"A szekvenciadiagramon az alert aszinkron, elveszett (lost) üzenet.", ans:3, ex:"A lost üzenetnek nincs ismert címzettje. Mindkettő igaz, és ez az oka.", rr:{r1:"a nyíl pöttyben végződik.", r2:"nyitott nyílhegy, pötty a végén.", rc:"a lost üzenet jelentése épp ez."}},
+  {id:"ak2", type:"multi", q:"Melyik állítások igazak az állapotgép és a szekvenciadiagram kapcsolatára?", opts:["Nem ellentmondás, hogy az exitDelayOver talált (found) üzenetként szerepel, mert az állapotgép szempontjából csak az esemény érkezése számít.","A sirenOn() és az alert üzenet a Triggered állapot entry viselkedésének felel meg.","Az állapotgép szerint a disarm csak akkor viszi a rendszert Disarmed állapotba, ha előtte Triggered állapotban volt.","Az állapotgépen a sirenOff a Disarmed állapot entry viselkedése, ezért induláskor is elküldené."], ans:[0,1], ex:"A disarm az Active határáról indul; a sirenOff átmenet-effekt.", oe:["Igaz.","Igaz.","Hamis: az Active határáról indul, bármelyik alállapotból.","Hamis: a disarm átmenet effektje."]},
+  {id:"ak3", type:"rel", s1:"Az állapotgép szerint az Active állapotban hibás kóddal (hamis codeValid) érkező disarm hatására a rendszer az Active állapotban marad.", s2:"Az állapotgépen a disarm eseményre triggerelődő átmenet az Active összetett állapot határáról indul.", ans:2, ex:"Hamis őrfeltétel: nincs engedélyezett átmenet, ezért marad. Hogy a határról indul, igaz, de nem ez az ok. C.", rr:{r1:"hamis őrfeltétel mellett az esemény eldobódik.", r2:"a disarm az Active keretéről indul.", rc:"az ok a hamis őrfeltétel, nem az átmenet kiindulási helye."}},
+  {id:"ak4", type:"multi", q:"Melyik állítások igazak a leírás és a modellek összhangjára?", opts:["Az állapotgép a leírásnak megfelelően csak éles üzemmódban (Armed) reagál a motion eseményre.","Az állapotgép a leírásnak megfelelően az Arming, az Armed és a Triggered állapotban is lehetővé teszi a hatástalanítást.","A szekvenciadiagram forgatókönyvének végén a rendszer az állapotgép Disarmed állapotában van.","Az állapotgép szerint a Disarmed állapotban érkező arm hatására az Armed állapot aktív lesz, mert az arm átmenet az Active határára vezet."], ans:[0,1,2], ex:"A határra vezető arm a kezdőállapotba, az Armingba visz.", oe:["Igaz: a motion átmenet az Armedből indul.","Igaz: a disarm az Active határáról indul.","Igaz.","Hamis: a határra vezető átmenet a kezdőállapotba (Arming) visz."]}
+ ]},
+ {title:"II. rész: kiugró, 2. feladat", intro:`<p>Adott az alábbi szekvenciadiagram.</p>${fig(A_ABC)}`, qs:[
+  {id:"aq1", type:"rel", s1:"Az m1 üzenet küldője nem szerepel a diagramon.", s2:"Az m1 üzenetre a fogadó nem küld választ.", ans:2, ex:"Az m1 talált üzenet: ez az oka, nem a válasz hiánya. Mindkettő igaz, de a következtetés hamis. C.", rr:{r1:"talált üzenet: pötty a nyíl elején.", r2:"nincs m1 válaszüzenet.", rc:"a küldő hiánya a found üzenet miatt van, nem a válasz hiánya miatt."}},
+  {id:"aq2", type:"rel", s1:"Egyszálú működés mellett a b életvonal az m3 hívás válaszának megérkezése előtt visszaküldheti az m2 hívás válaszát.", s2:"Az m2 és az m3 különböző életvonalakhoz érkezik.", ans:1, ex:"A b életvonalon a sorrend kötött: előbb megkapja az m3 válaszát, csak utána válaszol az m2-re. A második igaz.", rr:{r1:"az m3 szinkron hívás, a b vár a válaszra.", r2:"az m2 a b-hez, az m3 a c-hez érkezik."}},
+  {id:"aq3", type:"rel", s1:"Ha az ok őrfeltétel hamis, a c életvonal a lefutás során egyetlen üzenetet fogad.", s2:"Az m4 az opt fragmens operandusában van.", ans:3, ex:"Hamis feltételnél az m4 elmarad, a c csak az m3-at kapja. Mindkettő igaz, és ez az oka.", rr:{r1:"csak az m3 érkezik a c-hez.", r2:"az m4 az opt keretén belül van.", rc:"az opt miatt marad el az m4."}},
+  {id:"aq4", type:"rel", s1:"Ha az ok őrfeltétel igaz, a c életvonal biztosan fogadta az m4 üzenetet, mielőtt az a életvonal elküldené az m5 üzenetet.", s2:"Az m4 üzenet szinkron hívás.", ans:4, ex:"Az m4 aszinkron (nyitott nyílhegy), az a nem vár. Mindkettő hamis.", rr:{r1:"aszinkron üzenetnél a fogadás és a következő küldés sorrendje kötetlen.", r2:"az m4 nyílhegye nyitott, tehát aszinkron."}}
+ ]}
+]});
+
+CH.push({id:"lab-sz16", grp:"Korábbi laborok", title:"Szerda 16 (termosztát, mikró)", html:`<h2>Korábbi labor: páratlan szerda 16</h2><p>A szerdai késő délutáni csoport valódi LAB7 feladatai, újrarajzolva.</p>${EXINTRO}`, quiz:[], exam:[
+ {title:"I. rész: beugró", intro:"", qs:[
+  {id:"tb1", type:"rel", fig:fig(T_SD), s1:"Ha a t < target őrfeltétel hamis, a Heater életvonal egyetlen üzenetet sem kap.", s2:"A turnOn üzenet egy opt kombinált fragmensben van.", ans:3, ex:"Hamis feltételnél az opt üres. Mindkettő igaz, és ez az oka.", rr:{r1:"a Heaterhez csak a turnOn érkezne.", r2:"a turnOn az opt keretén belül van.", rc:"az opt miatt marad el."}},
+  {id:"tb2", type:"rel", fig:fig(T_SD), s1:"Egyszálú működés mellett a Sensor életvonal a temperature üzenet elküldése után nem küldhet újabb üzenetet, amíg meg nem kapja a Thermostat válaszát.", s2:"A temperature üzenet szinkron hívás.", ans:4, ex:"A temperature aszinkron (nyitott nyílhegy), nincs rá válasz. Mindkettő hamis.", rr:{r1:"aszinkron üzenet után a küldő nem vár.", r2:"nyitott nyílhegy: aszinkron."}},
+  {id:"tb3", type:"single", fig:fig(T_SD), q:"Egyszálú működés mellett mit tesz a Thermostat a turnOn üzenet elküldése után?", opts:["Megvárja, amíg a Display válaszol a showStatus üzenetre.","Megvárja, amíg a Sensor újabb temperature üzenetet küld.","Azonnal elküldi a showStatus üzenetet, a Heater válaszát később dolgozza fel.","Megvárja a Heater válaszát, és csak utána küldi el a showStatus üzenetet."], ans:3, ex:"A turnOn szinkron hívás, a hívó blokkol a válaszig.", oe:["A showStatus még el sem ment, és aszinkron.","A Sensorra nem vár semmi.","Szinkron hívás után nem mehet tovább a válasz előtt.","Igen."]},
+  {id:"tb4", type:"multi", fig:fig(T_SD), q:"Melyik állítások igazak?", opts:["A Display életvonal egy lefutás során pontosan egy üzenetet kap.","A showStatus üzenet csak akkor kerül elküldésre, ha előtte a turnOn üzenet is elküldésre került.","A Sensor életvonalat a Thermostat hozza létre a temperature üzenettel.","A Display a showStatus üzenetre válaszüzenetet küld, amelyet a Thermostat megvár."], ans:[0], ex:"A showStatus az opt-on kívül van, mindig elmegy.", oe:["Igaz: a showStatus mindig elmegy, és csak az.","Hamis: a showStatus az opt-on kívül áll.","Hamis: a Sensor létezik az elejétől, és ő küldi a temperature-t.","Hamis: nincs válasznyíl, a showStatus aszinkron."]}
+ ]},
+ {title:"II. rész: kiugró, 1. feladat", intro:`<div class="spec">Egy mikrohullámú sütő vezérlőjét (<b>Microwave</b>) modellezzük. Alaphelyzetben az ajtó csukva van, és a sütő tétlen (<b>Idle</b>). A kezelőpanelen (<b>Panel</b>) indítható a sütés (<b>start</b>), de csak akkor, ha a beállított idő pozitív; ekkor a sütő süt (<b>Cooking</b>). Sütés közben a magnetron (<b>Magnetron</b>) működik: a vezérlő a sütés kezdetén bekapcsolja (<b>magnetronOn</b>), a sütés bármilyen okból történő befejezésekor kikapcsolja (<b>magnetronOff</b>). Ha kinyitják az ajtót (az ajtóérzékelő, a <b>Door</b> jelzése: <b>open</b>), a sütő nyitott ajtós állapotba kerül (<b>DoorOpened</b>), a sütés megszakad. Az ajtó becsukása (<b>close</b>) után a sütő újra tétlen, a sütés nem folytatódik magától, csak újabb start paranccsal. Az idő lejártakor (<b>timeUp</b>) a sütő sípol (<b>beep</b>), és újra tétlen lesz.</div>${fig(M_SM)}<p>Egy lehetséges forgatókönyv:</p>${fig(M_SD)}`, qs:[
+  {id:"mk1", type:"rel", s1:"A szekvenciadiagram első magnetronOff() üzenetét az állapotgép szerint is elküldi a Microwave.", s2:"Az állapotgép szerint a Cooking állapotban érkező open hatására a Cooking exit viselkedése lefut.", ans:3, ex:"Cooking → open → kilépés: magnetronOff. Mindkettő igaz, és ez az oka.", rr:{r1:"az open kilépteti a Cookingból.", r2:"a magnetronOff a Cooking exit-je.", rc:"az exit küldi."}},
+  {id:"mk2", type:"multi", q:"Melyik állítások igazak a leírás és a modellek összhangjára?", opts:["Az állapotgép a leírásnak megfelelően a DoorOpened állapotban érkező close hatására az Idle állapotba lép, nem a Cooking állapotba.","Az állapotgép a leírásnak megfelelően csak akkor lép a Cooking állapotba, ha a beállított idő pozitív.","Az Idle állapotban érkező open hatására az állapotgép szerint magnetronOff akció hajtódik végre.","A leírás szerint az idő lejártakor nem kell kikapcsolni a magnetront, ezért a magnetronOff nem lehetne a Cooking exit viselkedése."], ans:[0,1], ex:"„Bármilyen okból történő befejezéskor” kikapcsol: az exit pont jó helye.", oe:["Igaz.","Igaz: [time > 0].","Hamis: az Idle-nek nincs exit-je, nem a Cookingból lépünk ki.","Hamis: a leírás szerint bármilyen befejezéskor ki kell kapcsolni."]},
+  {id:"mk3", type:"rel", s1:"A szekvenciadiagram második magnetronOn() üzenetét az állapotgép szerint is elküldi a Microwave.", s2:"Az állapotgép szerint a Cooking állapotba lépéskor a magnetronOn végrehajtódik.", ans:1, ex:"A close után a gép Idle-be lép, Cookingba csak egy újabb start vinné. A második igaz.", rr:{r1:"close után Idle, nincs újabb start, így nincs magnetronOn.", r2:"a magnetronOn a Cooking entry-je."}},
+  {id:"mk4", type:"multi", q:"Melyik állítások igazak az állapotgép és a szekvenciadiagram kapcsolatára?", opts:["A forgatókönyv végén a Microwave az állapotgép Cooking állapotában van.","A szekvenciadiagram szerint a beep() üzenetre a Panel válaszüzenetet küld.","Az állapotgép szerint a Cooking állapotban érkező timeUp hatására előbb a beep, majd a magnetronOff hajtódik végre.","A timeUp üzenet küldője a modell szempontjából nem lényeges, ezért szerepelhet talált (found) üzenetként."], ans:[3], ex:"Előbb az exit (magnetronOff), utána az effekt (beep).", oe:["Hamis: a timeUp után a gép Idle-ben van (az állapotgép szerint már a close után is).","Hamis: nincs válasznyíl.","Hamis: az exit fut előbb, utána az effekt.","Igaz."]}
+ ]},
+ {title:"II. rész: kiugró, 2. feladat", intro:`<p>Adott az alábbi állapotgép. A kapcsos zárójel az aktív állapotkonfigurációt jelöli.</p>${fig(M_S)}`, qs:[
+  {id:"ms1", type:"rel", s1:"Az {S2, S21} konfigurációban érkező e2 hatására az S22 aktív lesz.", s2:"Az S2 entry viselkedése az a3.", ans:2, ex:"Mindkettő igaz, de az entry-nek semmi köze az S21 → S22 átmenethez. C.", rr:{r1:"az S21 → S22 átmenet e2-re tüzel.", r2:"„entry / a3” az S2 fejlécében.", rc:"az ok az S21 → S22 átmenet, nem az entry."}},
+  {id:"ms2", type:"rel", s1:"Az {S2, S21} konfigurációban érkező e3 hatására az S1 aktív lesz.", s2:"Az e3 eseményre triggerelődő átmenet az S2 állapot határáról indul.", ans:3, ex:"A határról induló átmenet az S21-ből is tüzel. Mindkettő igaz, és ez az oka.", rr:{r1:"az e3 az S1-be visz.", r2:"az e3 az S2 keretéről indul.", rc:"ezért érvényes az S21-ben is."}},
+  {id:"ms3", type:"rel", s1:"Az {S2, S22} konfigurációban érkező e3 hatására lefut az a2 viselkedés, és az S1 aktív lesz.", s2:"Az a2 az S2 állapot exit viselkedése.", ans:0, ex:"Az a2 az átmenet effektje, nem exit. Az első igaz.", rr:{r1:"az e3 / a2 átmenet tüzel.", r2:"az a2 a „/” után áll, tehát effekt."}},
+  {id:"ms4", type:"rel", s1:"Az állapotgép teljes.", s2:"Minden állapotból indul legalább egy átmenet.", ans:1, ex:"Nem teljes (pl. S3-ban e1-re nincs átmenet). A második igaz.", rr:{r1:"vannak kezeletlen állapot–esemény párok.", r2:"S1, S2, S21, S22, S3 mindegyikéből indul átmenet."}}
+ ]}
+]});
+
+/* ===== Próbavizsgák ===== */
+const P1_SM=svg(720,245,INIT(70,50)+F([[70,57],[70,108]])+ST(20,110,100,44,"Off")+
+  CST(220,20,480,210,"On",["entry / selfTest","exit / park"])+INIT(250,125)+F([[257,125],[288,125]])+ST(290,105,110,40,"Ready")+
+  F([[400,117],[528,117]])+TL(464,99,"print [paper > 0] / feed")+ST(530,105,120,40,"Printing")+F([[530,140],[402,140]])+TL(466,158,"done")+
+  ST(530,175,120,40,"Jammed")+F([[590,145],[590,173]])+TL(600,163,"jam",'start')+F([[530,195],[345,195],[345,147]])+TL(440,188,"clear")+
+  F([[120,120],[218,120]])+TL(169,112,"powerOn")+F([[220,145],[122,145]])+TL(171,163,"powerOff"));
+const P1_BSM=svg(720,235,INIT(40,62)+F([[47,62],[98,62]])+ST(100,40,120,44,"Closed")+F([[220,52],[448,52]])+TL(334,44,"ticketIssued / raise")+ST(450,40,120,44,"Open")+
+  ST(260,170,160,54,"Lowering",["entry / lower"])+F([[490,84],[490,190],[422,190]])+TL(500,140,"carPassed",'start')+F([[540,84],[540,212],[422,212]])+TL(550,180,"timeout",'start')+
+  F([[260,197],[160,197],[160,86]])+TL(210,190,"down")+F([[360,170],[360,120],[465,120],[465,86]])+TL(412,113,"ticketIssued / raise"));
+const P1_BSD=svg(720,340,LL(90,10,"TicketMachine",300)+LL(280,10,"Barrier",300)+LL(470,10,"Motor",300)+LL(640,10,"Loop",300)+
+  MSG(90,278,60,"ticketIssued",'async')+MSG(280,468,95,"raise()",'async')+MSG(640,282,130,"carPassed",'async')+MSG(280,468,165,"lower()",'async')+
+  MSG(90,278,200,"ticketIssued",'async')+MSG(280,468,235,"raise()",'async')+FOUND(390,282,270,"timeout")+MSG(280,468,305,"lower()",'async'));
+const P1_XYZ=svg(600,360,LL(110,10,"x:X",320)+LL(300,10,"y:Y",320)+LL(490,10,"z:Z",320)+
+  FOUND(20,108,60,"m1")+MSG(110,298,90,"m2",'sync')+MSG(300,488,120,"m3",'async')+MSG(490,302,150,"m4",'async')+MSG(300,112,180,"m2",'reply')+
+  FRAG(8,200,545,105,"alt",[{y:219,t:"[a > 0]"},{y:273,t:"[else]"}])+MSG(110,488,242,"m5",'async')+MSG(110,488,292,"m6",'async')+LOST(490,580,330,"m7"));
+const P2_SD=svg(720,345,LL(90,10,"Browser",300)+LL(300,10,"AuthService",300)+LL(640,10,"DB",300)+LL(480,166,"Session",101)+
+  MSG(90,298,60,"login(user, pwd)",'sync')+FRAG(240,80,450,75,"loop(1,3)",[])+MSG(300,638,115,"check(user)",'sync')+MSG(640,302,142,"valid",'reply')+
+  MSG(300,441,180,"«create»",'create')+MSG(300,92,220,"token",'reply')+MSG(90,298,255,"logout()",'async')+MSG(300,470,295,"«destroy»",'async')+XDEL(480,295));
+const P2_SM=svg(720,265,INIT(70,50)+F([[70,57],[70,108]])+ST(20,110,100,44,"Locked")+
+  CST(230,20,470,170,"Riding",["entry / lightOn","exit / lightOff"])+INIT(260,125)+F([[267,125],[298,125]])+ST(300,105,120,40,"Coasting")+
+  F([[420,117],[538,117]])+TL(479,109,"accelerate")+ST(540,105,140,40,"Accelerating")+F([[540,138],[422,138]])+TL(481,156,"brake")+HIST(270,170)+
+  F([[120,120],[228,120]])+TL(174,112,"unlock")+F([[230,145],[122,145]])+TL(176,163,"lock")+
+  ST(450,215,120,40,"Parked")+F([[510,190],[510,213]])+TL(520,206,"lowBattery",'start')+F([[450,235],[270,235],[270,183]])+TL(360,228,"charged"));
+const P2_SSD=svg(720,370,LL(80,10,"App",330)+LL(260,10,"Scooter",330)+LL(440,10,"Light",330)+LL(620,10,"Battery",330)+
+  MSG(80,258,60,"unlock",'async')+MSG(260,438,95,"lightOn()",'async')+MSG(80,258,130,"accelerate",'async')+MSG(620,262,165,"lowBattery",'async')+
+  MSG(260,438,200,"lightOff()",'async')+MSG(620,262,235,"charged",'async')+MSG(260,438,270,"lightOn()",'async')+MSG(80,258,305,"lock",'async')+MSG(260,438,340,"lightOff()",'async'));
+const P2_REG=svg(720,255,INIT(50,130)+F([[57,130],[78,130]])+CST(80,20,440,220,"S",[])+L(80,135,520,135,{d:true})+
+  INIT(110,90)+F([[117,90],[148,90]])+ST(150,72,100,36,"A1")+F([[250,82],[348,82]])+TL(299,75,"e1")+ST(350,72,100,36,"A2")+F([[350,100],[252,100]])+TL(301,120,"e2")+
+  INIT(110,190)+F([[117,190],[148,190]])+ST(150,172,100,36,"B1")+F([[250,182],[348,182]])+TL(299,175,"e1 / b")+ST(350,172,100,36,"B2")+F([[350,200],[252,200]])+TL(301,222,"e3")+
+  ST(600,110,90,40,"T")+F([[520,120],[598,120]])+TL(559,112,"e4")+F([[600,140],[522,140]])+TL(561,160,"e5"));
+
+CH.push({id:"probavizsga1", grp:"Próbavizsgák", title:"Próbavizsga 1", html:`<h2>Próbavizsga 1</h2><p>Új diagramok az éles labor felépítésében.</p>${EXINTRO}`, quiz:[], exam:[
+ {title:"I. rész: beugró", intro:"", qs:[
+  {id:"pa1", type:"single", fig:fig(P1_SM), q:"A gép az Off állapotban van, és powerOn érkezik. Mi lesz az új konfiguráció?", opts:["{On, Ready}","{On}","{Ready}","{On, Printing}"], ans:0, ex:"A határra mutató átmenet után a kezdőállapot (Ready) aktív.", oe:["Igen.","Egy alállapotnak is aktívnak kell lennie.","A tartalmazó On is része a konfigurációnak.","A kezdőállapot a Readyre mutat."]},
+  {id:"pa2", type:"rel", fig:fig(P1_SM), s1:"Az {On, Printing} konfigurációban érkező powerOff hatására lefut a park viselkedés.", s2:"A powerOff átmenet az On állapot határáról indul, így bármely alállapotból kilép az On-ból.", ans:3, ex:"Kilépéskor fut az On exit-je (park). Mindkettő igaz, és ez az oka.", rr:{r1:"a park az On exit viselkedése.", r2:"a powerOff az On keretéről indul.", rc:"a kilépés miatt fut az exit."}},
+  {id:"pa3", type:"rel", fig:fig(P1_SM), s1:"Az {On, Ready} konfigurációban, paper = 0 esetén érkező print hatására a gép a Ready állapotban marad, és a feed nem fut le.", s2:"Az őrfeltétel csak az effekt végrehajtására vonatkozik, az átmenet tüzelésére nem.", ans:0, ex:"Hamis őrfeltétel mellett az átmenet nem tüzel, az esemény eldobódik. A második hamis: az őrfeltétel az egész átmenetet engedélyezi vagy tiltja.", rr:{r1:"nincs engedélyezett átmenet, eldobódik.", r2:"az őrfeltétel az egész átmenetre vonatkozik."}},
+  {id:"pa4", type:"multi", fig:fig(P1_SM), q:"Melyik állítások igazak?", opts:["Ha {On, Jammed}-ben powerOff, majd powerOn érkezik, a gép visszatér a Jammed állapotba.","A selfTest akkor is lefut, amikor a gép a Printingből a Readybe lép.","Az {On, Printing} konfigurációban érkező print eseményt a gép eldobja.","A feed akkor fut le, amikor a print hatására a gép a Readyből a Printingbe lép.","Az állapotgép teljes."], ans:[2,3], ex:"Nincs history, és a belső átmenetek nem lépnek ki az On-ból.", oe:["Hamis: nincs history, a powerOn a kezdőállapotba (Ready) visz.","Hamis: a Printing → Ready az On-on belül marad, entry nem fut.","Igaz: Printingből nincs print átmenet.","Igaz: ez a print átmenet effektje.","Hamis: sok állapot–esemény pár kezeletlen (pl. Off-ban print)."]}
+ ]},
+ {title:"II. rész: kiugró, 1. feladat", intro:`<div class="spec">Egy parkolóházi sorompó vezérlőjét (<b>Barrier</b>) modellezzük. Alaphelyzetben a sorompó zárva van (<b>Closed</b>). Ha a jegykiadó (<b>TicketMachine</b>) jelzi, hogy jegyet adott ki (<b>ticketIssued</b>), a vezérlő utasítja a motort (<b>Motor</b>) a felemelésre (<b>raise</b>), és a sorompó nyitott (<b>Open</b>) lesz. Ha a hurokérzékelő (<b>Loop</b>) jelzi, hogy az autó áthaladt (<b>carPassed</b>), vagy nyitott állapotban lejár a várakozási idő (<b>timeout</b>), a vezérlő leengedi a sorompót (<b>lower</b>), és a sorompó leengedés alatt (<b>Lowering</b>) van. Amikor a motor jelzi, hogy a sorompó lent van (<b>down</b>), a sorompó zárt lesz. A leengedés közben érkező ticketIssued jelzést figyelmen kívül kell hagyni.</div><p>Az állapotgép:</p>${fig(P1_BSM)}<p>Egy lehetséges forgatókönyv:</p>${fig(P1_BSD)}`, qs:[
+  {id:"pb1", type:"rel", s1:"A szekvenciadiagram második raise() üzenetét az állapotgép szerint is elküldi a Barrier.", s2:"Az állapotgépen a Lowering állapotból indul ticketIssued eseményre triggerelődő átmenet raise effekttel.", ans:3, ex:"Lowering → ticketIssued / raise → Open. Mindkettő igaz, és ez az oka (az állapotgép szerint; a leírással ellentétes, de nem ez a kérdés).", rr:{r1:"Loweringben a ticketIssued raise-t küld.", r2:"„ticketIssued / raise” a Loweringből.", rc:"az átmenet effektje küldi."}},
+  {id:"pb2", type:"multi", q:"Melyik állítások igazak a leírás és a modellek összhangjára?", opts:["A leírás szerint a Lowering állapotban érkező ticketIssued eseményt figyelmen kívül kellene hagyni, ezért a Lowering → Open átmenet ellentmond a leírásnak.","A timeout átmenet megfelel a leírásnak.","A lower akciót a Lowering entry viselkedéseként mindkét leengedési okra (carPassed, timeout) végrehajtja a gép.","A leírás szerint a carPassed eseménynek a Closed állapotból is ki kellene vezetnie."], ans:[0,1,2], ex:"A leírás a Closed állapotra nem ír carPassed-et.", oe:["Igaz.","Igaz.","Igaz: entry-ben egy helyen szerepel.","Hamis: a leírás csak nyitott sorompónál említi."]},
+  {id:"pb3", type:"rel", s1:"A szekvenciadiagram végén a Barrier az állapotgép Closed állapotában van.", s2:"Az utolsó üzenet, amelyet a Barrier kap, a timeout.", ans:1, ex:"A timeout után a gép Loweringben van, down nem érkezett. A második igaz.", rr:{r1:"az utolsó lépés: Open → timeout → Lowering.", r2:"a timeout után csak a lower() megy ki a Barriertől."}},
+  {id:"pb4", type:"multi", q:"Melyik állítások igazak az állapotgép és a szekvenciadiagram kapcsolatára?", opts:["A timeout talált (found) üzenetként szerepel, ez nem ellentmondás.","A Motor életvonal minden raise() üzenetre válaszüzenetet küld.","Az első lower() üzenetet a Lowering állapot entry viselkedése küldi.","A forgatókönyv során a Barrier a kezdés után egyszer sem került vissza a Closed állapotba.","A Loop életvonalat a Barrier hozza létre."], ans:[0,2,3], ex:"Down nem érkezik, ezért nincs visszatérés a Closedba.", oe:["Igaz.","Hamis: nincs válasznyíl.","Igaz.","Igaz: down nem érkezett.","Hamis: a Loop az elejétől létezik."]}
+ ]},
+ {title:"II. rész: kiugró, 2. feladat", intro:`<p>Adott az alábbi szekvenciadiagram.</p>${fig(P1_XYZ)}`, qs:[
+  {id:"pc1", type:"rel", s1:"Egyszálú működés mellett az x életvonal az m2 válaszának megérkezése előtt nem küldheti el az m5 üzenetet.", s2:"Az m2 aszinkron üzenet.", ans:0, ex:"Az m2 szinkron (teli nyílhegy), ezért vár. A második hamis.", rr:{r1:"a szinkron hívás blokkolja az x-et.", r2:"az m2 teli nyílhegyű, szinkron hívás."}},
+  {id:"pc2", type:"rel", s1:"Egy lefutásban a z életvonal az m5 és az m6 üzenetet is megkaphatja.", s2:"Az alt fragmens operandusai közül legfeljebb egy hajtódik végre.", ans:1, ex:"Csak egy operandus fut. A második igaz.", rr:{r1:"az m5 és az m6 az alt két operandusában van.", r2:"az alt egy operandust választ."}},
+  {id:"pc3", type:"rel", s1:"Az m7 üzenet címzettje nem szerepel a diagramon.", s2:"Az m7 üzenetet a z életvonal küldi.", ans:2, ex:"Az m7 elveszett üzenet, ez az oka. Hogy a z küldi, igaz, de nem magyarázza. C.", rr:{r1:"lost üzenet: pötty a végén.", r2:"az m7 a z életvonalból indul.", rc:"a címzett hiánya a lost üzenet miatt van."}},
+  {id:"pc4", type:"rel", s1:"A z életvonal az m4 üzenetet csak az m3 fogadása után küldheti el.", s2:"A diagram egy életvonalon belül rögzíti az események sorrendjét.", ans:3, ex:"A z-n a ?m3 a !m4 felett van. Mindkettő igaz, és ez az oka.", rr:{r1:"a z életvonalon ?m3 előzi meg !m4-et.", r2:"életvonalon belül a rajzolt sorrend kötött.", rc:"ez a szabály adja a sorrendet."}}
+ ]}
+]});
+
+CH.push({id:"probavizsga2", grp:"Próbavizsgák", title:"Próbavizsga 2", html:`<h2>Próbavizsga 2</h2><p>Új diagramok az éles labor felépítésében.</p>${EXINTRO}`, quiz:[], exam:[
+ {title:"I. rész: beugró", intro:"", qs:[
+  {id:"qa1", type:"rel", fig:fig(P2_SD), s1:"A Session életvonal a logout üzenet után is fogadhat üzenetet.", s2:"A Session életvonal végén törlés (X) áll.", ans:1, ex:"A törlés után az életvonal megszűnik. A második igaz.", rr:{r1:"a «destroy» után a Session nem létezik.", r2:"X áll az életvonal végén."}},
+  {id:"qa2", type:"single", fig:fig(P2_SD), q:"Hányszor küldheti el az AuthService a check üzenetet egy lefutásban?", opts:["1, 2 vagy 3 alkalommal","Pontosan egyszer","Pontosan háromszor","0 és 3 között bármennyiszer"], ans:0, ex:"loop(1,3): legalább egyszer, legfeljebb háromszor.", oe:["Igen.","Többször is ismétlődhet.","Kevesebbszer is lefuthat.","Az alsó korlát 1."]},
+  {id:"qa3", type:"rel", fig:fig(P2_SD), s1:"Egyszálú működés mellett a Browser a login elküldése után a token megérkezéséig nem küld újabb üzenetet.", s2:"A login szinkron hívás.", ans:3, ex:"Mindkettő igaz, és a szinkron hívás az oka.", rr:{r1:"a Browser vár a válaszra.", r2:"teli nyílhegy.", rc:"a szinkron hívás blokkol."}},
+  {id:"qa4", type:"multi", fig:fig(P2_SD), q:"Melyik állítások igazak?", opts:["A logout aszinkron üzenet.","A token a login hívás válaszüzenete.","A DB életvonal a check üzenetekre nem válaszol.","A Session életvonalat a Browser hozza létre.","Az életvonalak fejében a nevet alá kell húzni, mert példányokat jelölnek."], ans:[0,1], ex:"A DB minden checkre valid választ küld; a Sessiont az AuthService hozza létre.", oe:["Igaz.","Igaz.","Hamis: a valid a válasz.","Hamis: az AuthService küldi a «create»-et.","Hamis: az életvonal szerep, nem húzzuk alá."]}
+ ]},
+ {title:"II. rész: kiugró, 1. feladat", intro:`<div class="spec">Egy elektromos roller vezérlőjét (<b>Scooter</b>) modellezzük. A roller kezdetben zárolt (<b>Locked</b>). Ha az alkalmazás (<b>App</b>) feloldja (<b>unlock</b>), a roller menet üzemmódba (<b>Riding</b>) kerül, és bekapcsolja a lámpát (<b>Light</b>, <b>lightOn</b>); kezdetben gurul (<b>Coasting</b>). Menet közben gyorsításra (<b>accelerate</b>) gyorsuló (<b>Accelerating</b>), fékezésre (<b>brake</b>) guruló módba vált. Ha az akkumulátor (<b>Battery</b>) lemerülést jelez (<b>lowBattery</b>), a roller bármely menet közbeni módból pihenőbe (<b>Parked</b>) kerül, és a lámpa kikapcsol (<b>lightOff</b>). Töltés után (<b>charged</b>) a roller abba a menet közbeni módba tér vissza, amelyben a lemerüléskor volt. Az alkalmazás menet közben zárolhatja a rollert (<b>lock</b>); ekkor a lámpa kikapcsol.</div><p>Az állapotgép:</p>${fig(P2_SM)}<p>Egy lehetséges forgatókönyv:</p>${fig(P2_SSD)}`, qs:[
+  {id:"qb1", type:"rel", s1:"A szekvenciadiagram második lightOn() üzenetét az állapotgép szerint is elküldi a Scooter.", s2:"A charged átmenet a Riding állapot history pszeudoállapotába vezet, így belép a Ridingba, és lefut annak entry viselkedése.", ans:3, ex:"A H-ba vezető átmenet belép a tartalmazó állapotba. Mindkettő igaz, és ez az oka.", rr:{r1:"a charged után lightOn megy ki.", r2:"a H-ba vezető átmenet belép a Ridingba.", rc:"a belépés miatt fut az entry."}},
+  {id:"qb2", type:"multi", q:"Melyik állítások igazak az állapotgép és a szekvenciadiagram kapcsolatára?", opts:["A charged feldolgozása után a konfiguráció {Riding, Accelerating}.","A lowBattery hatására elküldött lightOff() a Riding exit viselkedése.","A forgatókönyv végén a Scooter a Locked állapotban van.","A lock hatására előbb a lightOn, majd a lightOff hajtódik végre."], ans:[0,1,2], ex:"A lock csak kilép a Ridingból: exit (lightOff).", oe:["Igaz: a history visszaállítja az Acceleratinget.","Igaz.","Igaz.","Hamis: a lock csak kilép, entry nem fut."]},
+  {id:"qb3", type:"multi", q:"Melyik állítások igazak a leírás és a modellek összhangjára?", opts:["A leírás szerint Parked állapotban a lámpa ki van kapcsolva; ezt a Riding exit viselkedése biztosítja.","Ha a charged átmenet a history helyett a Riding határára vezetne, a modell továbbra is megfelelne a leírásnak.","A leírás szerint a lock a Parked állapotban is fogadható.","Az állapotgép a Locked állapotban érkező lowBattery eseményt eldobja."], ans:[0,3], ex:"A leírás szerint töltés után a korábbi módba kell visszatérni: ehhez history kell.", oe:["Igaz.","Hamis: akkor mindig Coastingba térne vissza, nem a korábbi módba.","Hamis: a leírás menet közbeni zárolásról beszél.","Igaz: Lockedből nincs lowBattery átmenet."]},
+  {id:"qb4", type:"rel", s1:"A lowBattery hatására a gép az Accelerating és a Coasting állapotból is a Parked állapotba lép.", s2:"A lowBattery átmenet az Accelerating állapotból indul.", ans:0, ex:"A lowBattery a Riding határáról indul, ezért mindkét alállapotból érvényes. A második hamis.", rr:{r1:"a határról induló átmenet minden alállapotból tüzel.", r2:"a lowBattery a Riding keretéről indul."}}
+ ]},
+ {title:"II. rész: kiugró, 2. feladat", intro:`<p>Adott az alábbi állapotgép két ortogonális régióval. A kapcsos zárójel az aktív állapotkonfigurációt jelöli.</p>${fig(P2_REG)}`, qs:[
+  {id:"qc1", type:"rel", s1:"Az {S, A1, B1} konfigurációban érkező e1 hatására csak az egyik régió vált állapotot.", s2:"Ugyanarra az eseményre egy lépésben csak egy átmenet tüzelhet.", ans:4, ex:"Ortogonális régiókban egy lépésben több átmenet is tüzelhet: {S, A2, B2} lesz. Mindkettő hamis.", rr:{r1:"mindkét régió vált: A1 → A2 és B1 → B2.", r2:"különböző ortogonális régiókban lévő átmenetek együtt tüzelhetnek."}},
+  {id:"qc2", type:"rel", s1:"Az {S, A2, B2} konfigurációban érkező e3 hatására a konfiguráció {S, A2, B1} lesz.", s2:"Az e3 eseményre triggerelődő átmenet a T állapotból indul.", ans:0, ex:"A B2 → B1 átmenet tüzel. A második hamis: az e3 a B2-ből indul.", rr:{r1:"a B2 → B1 tüzel, az A régió nem változik.", r2:"az e3 a B2 állapotból indul."}},
+  {id:"qc3", type:"rel", s1:"A {T} konfigurációban érkező e5 hatására a gép abba a konfigurációba tér vissza, amelyben az e4 előtt volt.", s2:"Az e5 eseményre triggerelődő átmenet az S állapot határára vezet.", ans:1, ex:"Nincs history: a határra vezető átmenet a kezdőállapotokba visz ({S, A1, B1}). A második igaz.", rr:{r1:"history nélkül mindkét régió a kezdőállapotába lép.", r2:"az e5 az S keretére mutat."}},
+  {id:"qc4", type:"rel", s1:"Az {S, A1, B2} konfiguráció érvényes.", s2:"Mindkét régióban pontosan egy állapot aktív.", ans:3, ex:"Elérhető is: e1, majd e2. Mindkettő igaz, és ez az oka.", rr:{r1:"az e1, majd az e2 után ez a konfiguráció.", r2:"A1 az egyik, B2 a másik régióban.", rc:"az érvényesség feltétele épp ez."}}
+ ]}
+]});
+
+/* ===== Kiválóan megfelelt ===== */
+CH.push({id:"kivaloan", grp:"Kiválóan megfelelt", title:"Kerettörténet", html:`
+<h2>Kiválóan megfelelt: kerettörténet</h2>
+<p>A kerettörténet a LAB5–LAB6 űrállomását folytatja, két rajzzal: egy <b>állapotgéppel</b> („Űrállomás működése”) és egy <b>szekvenciadiagrammal</b> („Sikertelen indítás”). Ezt előre meg lehet rajzolni, a laboron pedig egy helyi bővítés jön hozzá. Itt nem a kész megoldás van, hanem azok a kérdések, amelyeket rajzolás közben fel kell tenned.</p>
+<div class="key"><b>Vidd magaddal:</b> a LAB5 és LAB6 megoldásodat, legalább 5 üres lapot, és ha van, a LAB6 kerettörténet-rajzaidat (a mostani állapotgép ugyanarról az indításról szól).</div>
+<h3>1. Állapotgép: az űrállomás működése</h3>
+<ol class="steps">
+<li><b>Mit modellezel?</b> Kinek a viselkedését írja le az állapotgép? Az lesz a „rendszer”, a többiek (űrhajós) csak eseményeket küldenek neki, vagy akciókat kapnak tőle.</li>
+<li><b>Gyűjtsd ki a bemenő eseményeket</b> (amit az űrállomás <i>kap</i>): a szövegben kódbetűvel szedett szavak közül melyek érkeznek? Ezek lesznek a triggerek.</li>
+<li><b>Gyűjtsd ki a kimenő akciókat</b> (amit az űrállomás <i>küld vagy csinál</i>): ezek effektek vagy entry/exit viselkedések lesznek, nem triggerek!</li>
+<li><b>Állapotok:</b> milyen kívülről megkülönböztethető helyzetek vannak? A szöveg 4-et nevez meg, és egy köztes helyzetet, amikor a diagnosztika fut, és az eredményre vár. Nevezd el őket főnévvel vagy melléknévvel, ne igével.</li>
+<li><b>A diag esemény két kimenete:</b> ugyanaz az esemény két különböző helyre vihet. Mivel választod szét? (Gondolj az őrfeltételre, és arra, hogy a két feltétel lefedje az eseteket, és ne fedjék át egymást.)</li>
+<li><b>Hova kerül a systemError?</b> Átmenet-effekt vagy a célállapot entry-je? Mindkettő védhető, de tudd megindokolni. Ha több úton is beléphetnél abba az állapotba, melyik a jobb?</li>
+<li><b>A shutdown:</b> „Az űrhajós le tudja kapcsolni az űrállomást” – melyik állapotokból? Ha több állapotból is kell, érdemes-e egy összetett állapotba (pl. bekapcsolt működés) összefogni őket, és a határról indítani egyetlen shutdown átmenetet?</li>
+<li><b>Kezdőállapot:</b> „kezdetben kikapcsolt” – ha összetett állapotot használsz, annak régiójába is kell kezdőállapot.</li>
+</ol>
+<h3>2. Szekvenciadiagram: sikertelen indítás</h3>
+<ol class="steps">
+<li><b>Életvonalak:</b> kik vesznek részt? Ki küldi a start-ot és a shutdown-t, ki kapja a systemError-t? Honnan jön a diag eredménye: egy külön szereplőtől, vagy talált (found) üzenetként?</li>
+<li><b>„Minden üzenet aszinkron”:</b> milyen nyílhegyet jelent ez? Kell-e válaszüzenet?</li>
+<li><b>Sorrend:</b> start → diagnosztika hibát jelez → a systemError megy az űrhajósnak → (javítás nem sikerül, tehát <i>nincs</i> repairSuccess) → shutdown.</li>
+<li><b>Összhang az állapotgéppel:</b> ami az űrállomáshoz <i>érkezik</i>, annak triggernek kell lennie az állapotgépen; amit az űrállomás <i>küld</i>, annak akciónak. Ellenőrizd, hogy a forgatókönyv végén a gép melyik állapotban van az állapotgéped szerint.</li>
+</ol>
+<h3>Ellenőrzőlista</h3>
+<ul class="tight">
+<li>Minden átmenet címkéje <b>trigger [őrfeltétel] / effekt</b> formájú; az akció a „/” után áll, nem triggerként.</li>
+<li>Az állapotgépen nincs döntés-rombusz, fork vagy akció-téglalap (ne keverd az aktivitásdiagrammal).</li>
+<li>Egy kezdőállapot a legfelső szinten, és egy-egy minden összetett állapot régiójában.</li>
+<li>A szekvenciadiagramon nyitott nyílhegyek (aszinkron), a nevek egyeznek az állapotgép eseményeivel és akcióival.</li>
+<li>A nevek egyeznek a LAB5 modellel (pl. az űrállomás osztályának neve).</li>
+</ul>
+<p>Ha megrajzoltad, küldd el, és átnézzük.</p>
+`, quiz:[]});
+
+/* csapdák */
+function PAIR(title,bad,good,why){return `<h3>${title}</h3><div class="pairs"><div class="cell bad"><div class="tag">Rossz</div>${bad}</div><div class="cell good"><div class="tag">Jó</div>${good}</div></div><p class="why2">${why}</p>`;}
+const C1B=svg(260,70,ST(10,15,100,40,"Nyitás")+F([[110,35],[148,35]])+ST(150,15,100,40,"Zárás"),"sm");
+const C1G=svg(260,70,ST(10,15,100,40,"Nyitva")+F([[110,35],[148,35]])+TL(129,28,"close")+ST(150,15,100,40,"Zárva"),"sm");
+const C2B=svg(260,72,ST(10,25,70,40,"Idle")+F([[80,45],[178,45]])+TL(129,16,"magnetronOn")+ST(180,25,70,40,"Cooking"),"sm");
+const C2G=svg(260,72,ST(10,25,70,40,"Idle")+F([[80,45],[178,45]])+TL(129,16,"start / magnetronOn")+ST(180,25,70,40,"Cooking"),"sm");
+const C3B=svg(260,120,`<rect class="bx" x="10" y="10" width="240" height="100" rx="14"/>`+T(130,26,"Closed",{a:'middle',c:'nm'})+L(10,34,250,34)+ST(30,55,80,36,"Unlocked")+F([[110,73],[148,73]])+TL(129,66,"lock")+ST(150,55,80,36,"Locked"),"sm");
+const C3G=svg(260,120,`<rect class="bx" x="10" y="10" width="240" height="100" rx="14"/>`+T(130,26,"Closed",{a:'middle',c:'nm'})+L(10,34,250,34)+INIT(22,73)+ST(35,55,75,36,"Unlocked")+F([[110,73],[148,73]])+TL(129,66,"lock")+ST(150,55,80,36,"Locked"),"sm");
+const C4B=svg(260,95,ST(10,30,90,40,"Ready")+F([[100,50],[150,50],[150,20],[205,20],[205,28]])+TL(155,14,"go [x>0]")+DIA(205,40)+F([[205,52],[205,62]])+ST(170,63,80,28,"A"),"sm");
+const C4G=svg(260,95,ST(10,30,90,40,"Ready")+F([[100,40],[168,22]])+TL(130,18,"go [x>0]")+ST(170,8,80,30,"A")+F([[100,60],[168,78]])+TL(130,86,"go [else]")+ST(170,63,80,30,"B"),"sm");
+const C5B=svg(260,100,LL(50,2,"A",62)+LL(200,2,"B",62)+MSG(50,198,50,"send",'async')+MSG(200,52,80,"ok",'reply'),"sm");
+const C5G=svg(260,100,LL(50,2,"A",62)+LL(200,2,"B",62)+MSG(50,198,50,"call()",'sync')+MSG(200,52,80,"ok",'reply'),"sm");
+const C6B=svg(260,110,LL(50,2,"A",80)+LL(190,2,"New",80)+MSG(50,182,60,"«create»",'create'),"sm");
+const C6G=svg(260,110,LL(50,2,"A",80)+LL(190,46,"New",36)+MSG(50,153,60,"«create»",'create'),"sm");
+const C7B=svg(260,110,LL(40,2,"A",80)+LL(220,2,"B",80)+FRAG(10,34,240,70,"alt",[{y:52,t:"[ok]"},{y:96,t:""}])+MSG(40,218,66,"m1",'async')+MSG(40,218,98,"m2",'async'),"sm");
+const C7G=svg(260,110,LL(40,2,"A",80)+LL(220,2,"B",80)+FRAG(10,34,240,70,"alt",[{y:52,t:"[ok]"},{y:96,t:"[else]"}])+MSG(40,218,66,"m1",'async')+MSG(40,218,98,"m2",'async'),"sm");
+
+CH.push({id:"csapdak", grp:"Kiválóan megfelelt", title:"Rajzolás: csapdák", html:`
+<h2>Rajzolás: a leggyakoribb csapdák</h2>
+<p>Balra a hibás, jobbra a helyes változat.</p>
+${PAIR("1. Állapot neve: cselekvés", C1B, C1G, "Az állapot egy helyzet (Nyitva, Zárva), a cselekvés (nyitás, zárás) az átmeneten van: a trigger vagy az effekt.")}
+${PAIR("2. Kimenő akció triggerként", C2B, C2G, "Amit az objektum <i>küld</i> (magnetronOn), az akció, és a „/” után áll. Trigger csak az lehet, ami <i>beérkezik</i> (start).")}
+${PAIR("3. Hiányzó kezdőállapot az összetett állapotban", C3B, C3G, "Ha az átmenet a Closed határára mutat, a régió kezdőállapota dönti el, melyik alállapot aktív. Nélküle nem egyértelmű.")}
+${PAIR("4. Aktivitás-elemek az állapotgépen", C4B, C4G, "Az állapotgépen nincs „döntés-rombusz akcióval” logika: a választást ugyanarra az eseményre több átmenet és kizáró őrfeltételek adják. Akció-téglalap, fork, join se kerüljön rá.")}
+${PAIR("5. Válasz aszinkron üzenetre", C5B, C5G, "A szaggatott válaszüzenet szinkron hívás válasza. Aszinkron üzenetre nincs reply; ha a fogadó mégis üzen vissza, az egy új, aszinkron üzenet.")}
+${PAIR("6. Létrehozott életvonal a diagram tetején", C6B, C6G, "A létrehozott életvonal feje a create üzenet magasságában van: előtte nem létezik, nem fogadhat üzenetet.")}
+${PAIR("7. alt őrfeltétel nélkül", C7B, C7G, "Minden operandus kapjon őrfeltételt; a „maradék” eset [else].")}
+<h3>8. Összhang a két diagram között</h3>
+<ul class="tight">
+<li>A szekvenciadiagramon az objektumhoz érkező minden üzenet legyen esemény az állapotgépen, az általa küldött minden üzenet akció.</li>
+<li>A forgatókönyv kövesse az állapotgépet: ne küldjön az objektum olyan üzenetet, amit az adott állapotban az állapotgép nem küldene.</li>
+<li>Időzítőtől vagy belső okból jövő eseményt nyugodtan ábrázolhatsz talált (found) üzenetként.</li>
+</ul>
+`, quiz:[
+ {id:"rc1", type:"single", q:"Hova kerül az, amit az állapotgép a környezetének küld (pl. magnetronOn)?", opts:["Az átmenet „/” utáni részébe, vagy entry/exit viselkedésbe","Az átmenet triggerébe","Az állapot nevébe","Az őrfeltételbe"], ans:0, ex:"A kimenő akció effekt vagy entry/exit.", oe:["Igen.","A trigger a beérkező esemény.","Az állapot neve helyzet, nem akció.","Az őrfeltétel logikai feltétel, nem akció."]},
+ {id:"rc2", type:"rel", s1:"Aszinkron üzenetre a fogadó szaggatott válaszüzenettel felel.", s2:"A szaggatott válaszüzenet szinkron hívás válaszát jelöli.", ans:1, ex:"Aszinkron üzenetnek nincs reply-ja. A második igaz.", rr:{r1:"reply csak szinkron hívásra van.", r2:"ez a válaszüzenet jelentése."}},
+ {id:"rc3", type:"multi", q:"Melyik hibás egy állapotgépen?", opts:["Fork-vonal és akció-téglalap","Ugyanarra az eseményre két átmenet kizáró őrfeltételekkel","Összetett állapot kezdőállapot nélkül, ha az átmenetek a határára mutatnak","Cselekvést kifejező állapotnév (pl. Nyitás)","entry / … az állapot rekeszében"], ans:[0,2,3], ex:"Őrfeltételes átmenetek és entry viselkedés helyes.", oe:["Hibás: ezek aktivitásdiagram-elemek.","Helyes: így kell választani.","Hibás: nem egyértelmű a belépés.","Hibás: az állapot helyzet, a cselekvés az átmeneten van.","Helyes."]}
+]});
+
+/* rajzolós gyakorló */
+const G1_SM=svg(720,285,INIT(60,40)+F([[67,40],[138,40]])+CST(140,20,560,190,"Normal",[])+
+  INIT(170,100)+F([[177,100],[198,100]])+ST(200,80,100,40,"Closed")+
+  F([[300,95],[528,95]])+TL(414,88,"request [pressureOk] / openInner")+ST(530,80,150,40,"InnerOpen")+
+  F([[230,120],[230,166],[328,166]])+TL(236,186,"request [else]",'start')+ST(330,140,150,52,"Equalizing",["entry / startPump"])+
+  F([[480,166],[605,166],[605,122]])+TL(545,184,"equalized / openInner")+
+  F([[600,80],[600,62],[250,62],[250,78]])+TL(425,57,"close / closeInner")+
+  ST(560,230,120,40,"Locked")+F([[620,210],[620,228]])+TL(630,223,"emergency",'start')+F([[560,250],[90,250],[90,60],[138,60]])+TL(330,243,"reset"));
+const G2_SD=svg(720,395,LL(90,10,"Pilot",350)+LL(300,10,"Control",350)+LL(520,10,"Port",350)+
+  FRAG(30,48,682,280,"loop(1,3)",[])+MSG(90,298,85,"requestDock",'async')+MSG(300,518,115,"getPortStatus()",'sync')+MSG(520,302,140,"status",'reply')+
+  FRAG(50,160,655,150,"alt",[{y:178,t:"[status = free]"},{y:268,t:"[else]"}])+MSG(300,92,200,"clearance",'async')+MSG(300,622,232,"«create»",'create')+LL(660,218,"Docking",110)+
+  MSG(300,92,292,"deny",'async'));
+
+CH.push({id:"rajz-gyakorlo", grp:"Kiválóan megfelelt", title:"Rajzolós gyakorló feladatok", html:`
+<h2>Rajzolós gyakorló feladatok</h2>
+<p>A laboron a kerettörténethez egy helyi bővítés jön, amit papíron kell megrajzolni. Itt két ilyen jellegű, kitalált feladat van. Előbb rajzold meg magad, csak utána nyisd ki a mintamegoldást.</p>
+<h3>Módszer</h3>
+<ol class="steps">
+<li><b>Állapotgépnél:</b> húzd alá a bejövő eseményeket és a kimenő akciókat két színnel. Gyűjtsd ki az állapotokat (főnév). Ha egy esemény több állapotból ugyanoda visz („bármikor”), fogd össze őket egy összetett állapotba, és a határról indítsd. Ha „oda tér vissza, ahol volt”: history.</li>
+<li><b>Szekvenciánál:</b> életvonalak, sorrend fentről lefelé, nyílhegyek a szinkron/aszinkron szerint. „Ha … különben …”: alt [feltétel] / [else]. „Ha …” else nélkül: opt. „Legfeljebb n-szer”: loop(1,n). Létrehozott szereplő: a feje a create magasságában.</li>
+<li><b>Ellenőrzés:</b> minden átmenet „trigger [őrfeltétel] / effekt”; minden régióban van kezdőállapot; a szekvencián a válasznyíl csak szinkron hívás után van.</li>
+</ol>
+<h3>1. feladat: légzsilip (állapotgép)</h3>
+<div class="spec">A légzsilip (<b>Airlock</b>) kezdetben zárt (<b>Closed</b>). Ha az űrhajós belépést kér (<b>request</b>), és a nyomás megfelelő (<b>pressureOk</b>), a zsilip kinyitja a belső ajtót (<b>openInner</b>), és nyitott lesz (<b>InnerOpen</b>). Ha a nyomás nem megfelelő, kiegyenlítést kezd (<b>Equalizing</b>; belépéskor elindítja a szivattyút: <b>startPump</b>), és a kiegyenlítés végén (<b>equalized</b>) kinyitja a belső ajtót. Nyitott állapotban a <b>close</b> hatására becsukja az ajtót (<b>closeInner</b>), és zárt lesz. Bármikor érkező <b>emergency</b> hatására a zsilip vészzárásba kerül (<b>Locked</b>), ebből csak a <b>reset</b> visz vissza a zárt állapotba.</div>
+<details class="walk"><summary>Mintamegoldás</summary>
+${fig(G1_SM)}
+<ul class="tight">
+<li>A „bármikor érkező emergency” miatt a három normál állapot egy összetett állapotban (Normal) van, és az emergency a határáról indul.</li>
+<li>A request két kimenetét kizáró őrfeltételek választják szét ([pressureOk] és [else]).</li>
+<li>A startPump az Equalizing entry-je; az openInner két átmenet effektje is.</li>
+<li>A reset a Normal határára mutat, a kezdőállapot miatt Closed lesz aktív.</li>
+</ul></details>
+<h3>2. feladat: dokkolási kérés (szekvencia)</h3>
+<div class="spec">A pilóta (<b>Pilot</b>) dokkolási kérést küld az irányításnak (<b>Control</b>, <b>requestDock</b>, aszinkron). Az irányítás szinkron hívással lekérdezi a dokkolóport (<b>Port</b>) állapotát (<b>getPortStatus</b>), amely visszaadja a státuszt. Ha a port szabad, az irányítás engedélyt küld a pilótának (<b>clearance</b>), és létrehoz egy dokkolási munkamenetet (<b>Docking</b>). Ha nem szabad, elutasítást küld (<b>deny</b>). A pilóta legfeljebb háromszor próbálkozhat.</div>
+<details class="walk"><summary>Mintamegoldás</summary>
+${fig(G2_SD)}
+<ul class="tight">
+<li>„Legfeljebb háromszor”: loop(1,3) az egész kérés körül.</li>
+<li>A getPortStatus teli nyílhegy, a status szaggatott válasz.</li>
+<li>A szabad/foglalt eset alt, [else]-szel.</li>
+<li>A Docking feje a «create» magasságában van, előtte nem létezik.</li>
+<li>Pontosabb lenne, ha a sikeres ág után kilépnénk a ciklusból (break fragmens); a tárgy szintjén a loop + alt elfogadható.</li>
+</ul></details>
+`, quiz:[]});
+
+CH.push({id:"gyik", grp:"Kiválóan megfelelt", title:"Gyakori kérdések", html:`
+<h2>Gyakori kérdések</h2>
+<details class="walk"><summary>Honnan tudom a szekvenciadiagramon, hogy szinkron vagy aszinkron?</summary><p>A nyílhegyből. <b>Teli</b> (fekete háromszög): szinkron hívás, a hívó vár. <b>Nyitott</b> (két vonal): aszinkron, a küldő nem vár. A szaggatott vonal válaszüzenet vagy létrehozás.</p></details>
+<details class="walk"><summary>Mit jelent az „egyszálú működés mellett”?</summary><p>Hogy a hívó egyetlen szálon fut: szinkron hívás után nem tud mást csinálni, amíg a válasz meg nem jön. Aszinkron üzenet után rögtön folytathatja.</p></details>
+<details class="walk"><summary>Mi a különbség a found és a lost üzenet között?</summary><p>Found: pötty a nyíl elején, a küldő ismeretlen (pl. időzítő, zaj). Lost: pötty a nyíl végén, a címzett ismeretlen vagy kívül esik a leíráson.</p></details>
+<details class="walk"><summary>alt, opt, loop, break: melyik mikor?</summary><p>alt: több lehetőség közül legfeljebb egy (gyakran [else]-szel). opt: vagy megtörténik, vagy nem. loop(min,max): ismétlés. break: ha teljesül, ez fut az interakció maradéka helyett.</p></details>
+<details class="walk"><summary>Mi a sorrend egy átmenet tüzelésekor?</summary><p>Exit belülről kifelé, utána az átmenet effektje, végül az entry kívülről befelé.</p></details>
+<details class="walk"><summary>Mi történik, ha olyan esemény jön, amire nincs átmenet?</summary><p>Az állapotgép eldobja, és ugyanabban a konfigurációban marad. Később sem dolgozza fel.</p></details>
+<details class="walk"><summary>H vagy H*?</summary><p>H (shallow): a régió legutóbbi legfelső szintű alállapota. H* (deep): a teljes belső konfiguráció. Ha még sosem volt aktív: a H-ból induló átmenet, vagy ha az nincs, a kezdőállapot. A history nem jegyez meg eseményeket.</p></details>
+<details class="walk"><summary>Belső átmenet vagy önhurok?</summary><p>A belső átmenet (az állapot rekeszében) nem lép ki, így entry/exit nem fut. Az önhurok kilép és belép: exit, effekt, entry; összetett állapotnál a régiót is a kezdőállapotba állítja.</p></details>
+<details class="walk"><summary>Teljes, egyértelmű, determinisztikus?</summary><p>Teljes: minden állapot–esemény(–őrfeltétel) kombinációra van viselkedés. Egyértelmű (determinisztikus): legfeljebb egy. A „minden állapotból indul átmenet” nem jelent teljességet.</p></details>
+<details class="walk"><summary>Hogyan kapcsolódik az állapotgép a szekvenciadiagramhoz?</summary><p>Az objektum életvonalához érkező üzenetek (válaszüzenetek nélkül) az állapotgép eseményei, az objektum által küldött üzenetek az akciói (entry, exit, effekt). Kövesd lépésenként a konfigurációt.</p></details>
+<details class="walk"><summary>Hogyan néz ki a kiugró 2. feladata?</summary><p>Egy elvont diagram (S1, S2… vagy a:A, b:B…) és 4 állítás, mindegyikhez legördülőből kell választani A–E között a relációanalízis kulcsa szerint.</p></details>
+<details class="walk"><summary>Alá kell húzni az életvonal nevét?</summary><p>Nem. Az életvonal szerepet jelöl, nem objektumpéldányt. (A LAB5 példánydiagramján kellett aláhúzni.)</p></details>
+`, quiz:[]});
+
+/* ===== Miért rossz? ===== */
+const OE={}, RR={};
+CH.forEach(c=>{ (c.exam?c.exam.flatMap(x=>x.qs):c.quiz).forEach(q=>{ if(OE[q.id]) q.oe=OE[q.id]; if(RR[q.id]) q.rr=RR[q.id]; }); });
+const TRI=[[1,0,null],[0,1,null],[1,1,0],[1,1,1],[0,0,null]];
+const LET=["A","B","C","D","E"];
+function relWhy(q,k){
+  const t=TRI[q.ans], c=TRI[k], r=q.rr||{}; const out=[];
+  const tf=v=>v?"igaz":"hamis";
+  if(c[0]!==t[0]) out.push(`A(z) ${LET[k]} szerint az <b>első</b> tagmondat ${tf(c[0])}, pedig ${tf(t[0])}: ${r.r1||""}`);
+  if(c[1]!==t[1]) out.push(`A(z) ${LET[k]} szerint a <b>második</b> tagmondat ${tf(c[1])}, pedig ${tf(t[1])}: ${r.r2||""}`);
+  if(c[0]===t[0]&&c[1]===t[1]&&t[0]&&t[1]&&c[2]!==t[2]) out.push(`Mindkét tagmondat igaz, de a következtetés ${t[2]?"<b>helyes</b>":"<b>nem helyes</b>"}: ${r.rc||""}`);
+  if((k===2||k===3)&&!(t[0]&&t[1])) out.push("A C és a D csak akkor jöhet szóba, ha mindkét tagmondat igaz.");
+  return out;
+}
+function whyWrong(q,sel){
+  const ans=Array.isArray(q.ans)?q.ans:[q.ans]; const items=[];
+  if(q.type==="rel"){ sel.filter(k=>k!==q.ans).forEach(k=>relWhy(q,k).forEach(x=>items.push(x))); return items.length?`<div class="why"><b>Miért nem jó a(z) ${LET[sel[0]]}?</b><ul>${items.map(x=>`<li>${x}</li>`).join("")}</ul></div>`:""; }
+  if(!q.oe) return "";
+  const strip=t=>String(t).replace(/<[^>]+>/g,"");
+  sel.filter(k=>!ans.includes(k)).forEach(k=>items.push(`<b>Bejelölted, de nem igaz:</b> „${strip(q.opts[k])}” – ${q.oe[k]}`));
+  if(q.type==="multi") ans.filter(k=>!sel.includes(k)).forEach(k=>items.push(`<b>Kimaradt, pedig igaz:</b> „${strip(q.opts[k])}” – ${q.oe[k]}`));
+  return items.length?`<div class="why"><b>Miért nem jó?</b><ul>${items.map(x=>`<li>${x}</li>`).join("")}</ul></div>`:"";
+}
+
+/* ===== Haladás ===== */
+const KEY="uml-lab7-progress-v1";
+let solved={};
+try{ solved=JSON.parse(localStorage.getItem(KEY)||"{}")||{}; }catch(e){ solved={}; }
+function save(){ try{ localStorage.setItem(KEY,JSON.stringify(solved)); }catch(e){} }
+
+function renderNav(current){
+  const ol=document.getElementById("navlist"); let last=""; let h="";
+  CH.forEach(c=>{
+    if(c.grp!==last){ h+=`<li class="grp">${c.grp}</li>`; last=c.grp; }
+    const qs=c.exam?c.exam.flatMap(x=>x.qs):c.quiz; const n=qs.length, d=qs.filter(q=>solved[q.id]).length;
+    const cnt=n?`<span class="cnt${d===n?' done':''}">${d===n?'✓ ':''}${d}/${n}</span>`:'';
+    h+=`<li><a href="#${c.id}"${c.id===current?' aria-current="page"':''}>${c.title}${cnt}</a></li>`;
+  });
+  ol.innerHTML=h;
+  const cur=ol.querySelector('[aria-current="page"]');
+  if(cur && window.matchMedia("(max-width:900px)").matches){ try{ cur.scrollIntoView({inline:"center",block:"nearest"}); }catch(e){} }
+}
+
+/* ===== Kvíz ===== */
+function renderQ(q,i,exam){
+  const multi=q.type==="multi"; const opts=q.type==="rel"?REL:q.opts; const name="q_"+q.id;
+  let h=`<div class="q" data-id="${q.id}"><div class="qn">${i+1}. kérdés${q.type==="rel"?", relációanalízis":multi?", all-or-nothing":""}</div>`;
+  if(q.fig) h+=q.fig;
+  if(q.type==="rel") h+=`<ul class="stmts"><li><b>1.</b> ${q.s1}</li><li class="mert">${q.conj||"mert"}</li><li><b>2.</b> ${q.s2}</li></ul>`;
+  else h+=`<div class="qt">${q.q}</div>`;
+  if(multi) h+=`<div class="hint">Jelöld be az összes igaz állítást.</div>`;
+  h+=opts.map((o,k)=>`<label class="opt"><input type="${multi?'checkbox':'radio'}" name="${name}" value="${k}"><span>${o}</span><span class="tag"></span></label>`).join("");
+  h+=(exam?``:`<div class="btnrow"><button class="btn chk">Ellenőrzés</button><button class="btn ghost rst">Újra</button></div>`)+`<div class="fb" aria-live="polite"></div></div>`;
+  return h;
+}
+function bindQ(el,q){
+  const fb=el.querySelector(".fb");
+  el.querySelectorAll("input").forEach(x=>x.addEventListener("change",()=>{ if(fb.classList.contains("wrong") && !fb.querySelector(".res")){ fb.className="fb"; fb.innerHTML=""; } }));
+  el.querySelector(".chk").addEventListener("click",()=>{
+    const sel=[...el.querySelectorAll("input:checked")].map(x=>+x.value);
+    if(!sel.length){ fb.className="fb show wrong"; fb.innerHTML="Jelölj meg legalább egy választ."; return; }
+    const ok=grade(el,q);
+    if(ok && !solved[q.id]){ solved[q.id]=1; save(); renderNav(currentId); }
+  });
+  el.querySelector(".rst").addEventListener("click",()=>{
+    el.querySelectorAll("input").forEach(x=>x.checked=false);
+    el.querySelectorAll(".opt").forEach(l=>{l.classList.remove("ok","bad","miss"); l.querySelector(".tag").textContent="";});
+    fb.className="fb"; fb.innerHTML="";
+  });
+}
+
+
+function grade(el,q){
+  const fb=el.querySelector(".fb");
+  const sel=[...el.querySelectorAll("input:checked")].map(x=>+x.value);
+  const ans=Array.isArray(q.ans)?q.ans:[q.ans];
+  const ok=sel.length===ans.length && sel.every(s=>ans.includes(s));
+  el.querySelectorAll(".opt").forEach((lab,k)=>{
+    lab.classList.remove("ok","bad","miss"); const t=lab.querySelector(".tag"); t.textContent="";
+    const isA=ans.includes(k), isS=sel.includes(k);
+    if(isA&&isS){lab.classList.add("ok"); t.textContent="helyes";}
+    else if(!isA&&isS){lab.classList.add("bad"); t.textContent="rossz";}
+    else if(isA&&!isS){lab.classList.add("miss"); t.textContent="ez is kellett";}
+  });
+  fb.className="fb show "+(ok?"good":"wrong");
+  fb.innerHTML=`<span class="res">${ok?"Helyes.":"Nem pontos."}</span> ${q.ex}`+(ok?"":whyWrong(q,sel));
+  return ok;
+}
+function bindExam(c){
+  const t0=Date.now(); const res=document.getElementById("examRes");
+  const all=[]; c.exam.forEach((sec,si)=>sec.qs.forEach(q=>all.push({q,si})));
+  document.querySelectorAll("#content .q[data-id] input").forEach(x=>x.addEventListener("change",()=>{ if(res.classList.contains("wrong")&&!res.dataset.done){res.className="fb";res.innerHTML="";} }));
+  document.getElementById("examSubmit").addEventListener("click",()=>{
+    const missing=all.filter(({q})=>!document.querySelector(`.q[data-id="${q.id}"] input:checked`)).length;
+    if(missing){ res.className="fb show wrong"; res.innerHTML=`Válaszolj minden kérdésre a beadás előtt. Még ${missing} kérdés hiányzik.`; return; }
+    const score=[0,0]; const tot=[0,0];
+    all.forEach(({q,si})=>{ const part=si===0?0:1; tot[part]++; const ok=grade(document.querySelector(`.q[data-id="${q.id}"]`),q); if(ok){score[part]++; if(!solved[q.id]){solved[q.id]=1;}} });
+    save(); renderNav(currentId);
+    const mins=Math.max(1,Math.round((Date.now()-t0)/60000));
+    const pass=score[1]/tot[1]>=0.85;
+    res.dataset.done="1";
+    res.className="fb show "+(pass&&score[0]===tot[0]?"good":"wrong");
+    res.innerHTML=`<span class="res">Eredmény</span><br>Beugró: <b>${score[0]} / ${tot[0]}</b><br>Kiugró: <b>${score[1]} / ${tot[1]}</b> (${Math.round(score[1]/tot[1]*100)}%) – ${pass?"<b>sikeres</b>, megvan a 85%":"<b>nem érte el</b> a 85%-ot (legalább 7 kell)"}<br>Idő: kb. ${mins} perc<br>A hibás válaszoknál lent látod a magyarázatot.`;
+    document.querySelectorAll("#content .q[data-id] input").forEach(x=>x.disabled=true);
+    document.getElementById("examSubmit").disabled=true;
+    res.scrollIntoView({block:"center"});
+  });
+  document.getElementById("examReset").addEventListener("click",()=>show(c.id));
+}
+
+/* ===== Jelölés-gyakorló ===== */
+let drillState={score:0,total:0};
+function shuffle(a){ for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
+function drillNext(){
+  const el=document.getElementById("drill"); if(!el) return;
+  const item=DR[Math.floor(Math.random()*DR.length)];
+  const choices=shuffle([item.a,...shuffle(DR.filter(d=>d.a!==item.a)).slice(0,3).map(d=>d.a)]);
+  el.innerHTML=`<div class="score">Eredmény: ${drillState.score} / ${drillState.total}</div>
+   <div class="sym">${svg(230,62,item.s,"sm")}</div>
+   <div class="grid">${choices.map(c=>`<button class="ch">${c}</button>`).join("")}</div>
+   <div class="ex" aria-live="polite"></div>
+   <div class="btnrow"><button class="btn" id="dnext">Következő</button></div>`;
+  let answered=false;
+  el.querySelectorAll(".ch").forEach(b=>b.addEventListener("click",()=>{
+    if(answered) return; answered=true; drillState.total++;
+    const ok=b.textContent===item.a; if(ok) drillState.score++;
+    el.querySelectorAll(".ch").forEach(x=>{ if(x.textContent===item.a) x.classList.add("ok"); });
+    if(!ok) b.classList.add("bad");
+    el.querySelector(".score").textContent=`Eredmény: ${drillState.score} / ${drillState.total}`;
+    el.querySelector(".ex").innerHTML=`<b>${ok?"Helyes.":"Nem ez."}</b> ${item.e}`;
+  }));
+  el.querySelector("#dnext").addEventListener("click",drillNext);
+}
+
+/* ===== Fejezet megjelenítése ===== */
+let currentId=CH[0].id;
+function show(id){
+  const idx=Math.max(0,CH.findIndex(c=>c.id===id)); const c=CH[idx]; currentId=c.id;
+  let h=c.html;
+  if(c.quiz.length) h+=`<section class="quiz"><h3>${c.quizTitle||"Ellenőrző kérdések"}</h3>${c.quiz.map((q,i)=>renderQ(q,i)).join("")}</section>`;
+  if(c.exam){ let n=0; h+=c.exam.map(sec=>`<section class="quiz"><h3>${sec.title}</h3>${sec.intro||""}${sec.qs.map(q=>renderQ(q,n++,true)).join("")}</section>`).join("")+`<div class="btnrow"><button class="btn" id="examSubmit">Beadás</button><button class="btn ghost" id="examReset">Újrakezdés</button></div><div id="examRes" class="fb" aria-live="polite"></div>`; }
+  const prev=CH[idx-1], next=CH[idx+1];
+  h+=`<div class="pager">${prev?`<a class="btn ghost" href="#${prev.id}">Előző: ${prev.title}</a>`:'<span></span>'}${next?`<a class="btn" href="#${next.id}">Következő: ${next.title}</a>`:''}</div>`;
+  const content=document.getElementById("content"); content.innerHTML=h;
+  const hero=document.querySelector(".hero"); if(hero) hero.style.display=(idx===0)?"":"none";
+  content.querySelectorAll(".q[data-id]").forEach(el=>{ const q=c.quiz.find(x=>x.id===el.dataset.id); if(q) bindQ(el,q); });
+  const vb=document.getElementById("variants");
+  if(vb){ vb.querySelectorAll("button").forEach(b=>b.addEventListener("click",()=>{
+    const v=VARS[+b.dataset.v];
+    vb.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",String(x===b)));
+    document.getElementById("vfig").innerHTML=v.svg;
+    document.getElementById("vcap").innerHTML=`<b>${v.ans}</b> ${v.ex}`;
+  })); }
+  if(c.id==="jeloles") drillNext();
+  if(c.exam) bindExam(c);
+  renderNav(c.id);
+  window.scrollTo(0,0);
+}
+function route(){ const h=(location.hash||"").replace("#",""); show(CH.some(c=>c.id===h)?h:CH[0].id); }
+window.addEventListener("hashchange",route);
+document.getElementById("reset").addEventListener("click",()=>{ solved={}; save(); route(); });
+route();
+})();
+</script>
+</body>
+</html>
